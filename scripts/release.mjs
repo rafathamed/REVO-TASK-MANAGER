@@ -111,7 +111,7 @@ const HELP_ZH = `用法：node scripts/release.mjs <命令>
   lint <修订范围>          检查范围内的提交信息，例如 origin/main..HEAD
   lint --message <文本>    检查一条提交信息（例如拉取请求标题）
   verify <标签>            核对标签与各处版本号、${CHANGELOG} 条目、其他语言中已译完且逐条对应的条目、
-                           نسخة الإصدار؛本地已有该标签时，还核对它指向当前提交、版本文件与各语言
+                           更新版本文件；本地已有该标签时，还核对它指向当前提交、版本文件与各语言
                            更新日志都已提交（发布工作流的第一步；推送标签前先在本地运行）
   notes <版本>             打印 GitHub Release 正文：其他语言更新日志的链接、中英文发布说明及双语
                            下载文件说明（发布工作流使用）
@@ -119,13 +119,11 @@ const HELP_ZH = `用法：node scripts/release.mjs <命令>
                            写出应用内更新对话框显示的更新内容：该版本及之前最近 ${NOTES_RELEASES} 个
                            版本的条目。release-notes.json 放进旧清单（简体中文、繁体中文、英文全文，
                            其他语言为概要加链接）；release-notes.<语言>.json 为各语言全文，供 0.9.0
-                           及之后的版本下载（JSON，发布工作流签名）
+                           及之后的版本下载（JSON，兼容旧版签名更新格式）
   notes-envelopes <版本> <目录> <输出目录>
-                           把各语言已签名的更新内容与签名合成应用下载的文件（发布工作流使用）
+                           兼容旧版应用内更新说明文件的签名封装格式
   manifest <版本> <x64安装包> [--arm64 <arm64安装包>]
-                           打印应用内更新读取的清单 JSON（发布工作流使用）；--split-notes 时打印
-                           不含更新内容、列出各语言更新内容文件的新清单；resources/app.json 列有
-                           后量子公钥时，还放入各文件旁 <文件>.pqsig 中的 ML-DSA 签名，缺少即失败
+                           计算安装包 SHA-256，并生成应用内更新清单（发布工作流使用）
   check-signature <版本> <文件> <签名文件> [--pq-optional]
                            用 resources/app.json 中的公钥校验更新签名及其中的版本号；列有后量子公钥时，
                            还校验 <文件>.pqsig 中的 ML-DSA 签名（--pq-optional：没有该文件时跳过）
@@ -142,8 +140,8 @@ const HELP_EN = `Usage: node scripts/release.mjs <command>
   lint <revision range>    Checks the commit messages in the range, e.g. origin/main..HEAD
   lint --message <text>    Checks one commit message (e.g. a pull request title)
   verify <tag>             Checks the tag against the version files, the ${CHANGELOG} entry, finished
-                           entries matching it item for item in the other languages, and the update
-                           public key; when the tag exists locally, also that it points at the current
+                           entries matching it item for item in the other languages; when the tag
+                           exists locally, also that it points at the current
                            commit and the version files and changelogs are committed (first step of the
                            release workflow; run it locally before pushing the tag)
   notes <version>          Prints the GitHub Release body: links to the other languages' changelogs,
@@ -154,16 +152,12 @@ const HELP_EN = `Usage: node scripts/release.mjs <command>
                            and up to ${NOTES_RELEASES} releases before it. release-notes.json goes into the
                            earlier manifest (Chinese and English in full, the other languages in full
                            where 512 KiB leave room, else summarized with links);
-                           release-notes.<locale>.json holds each language in full for 0.9.0 and later
-                           to download (JSON; the release workflow signs them)
+                           release-notes.<locale>.json holds each language in full for older updater formats
   notes-envelopes <version> <folder> <output folder>
-                           Wraps each language's signed notes and signatures into the file the app
-                           downloads (used by the release workflow)
+                           Retained for compatibility with older signed in-app release notes
   manifest <version> <x64 installer> [--arm64 <arm64 installer>]
-                           Prints the manifest JSON the in-app updater reads (used by the release workflow);
-                           with --split-notes, the manifest without notes that lists the notes files by
-                           language; when resources/app.json lists post-quantum keys, it also carries the ML-DSA
-                           signature in <file>.pqsig beside each file, and a missing one is an error
+                           Computes the installer's SHA-256 checksum and prints the update manifest
+                           (used by the release workflow)
   check-signature <version> <file> <signature file> [--pq-optional]
                            Verifies an update signature and its signed version with the public key in
                            resources/app.json; when it lists post-quantum keys, also the ML-DSA signature
@@ -553,7 +547,6 @@ function cmdBump(args) {
   const target = args.find((arg) => !arg.startsWith("--"));
   const current = parseVersion(readVersion());
   if (!dryRun) {
-
     if (git("status", "--porcelain"))
       fail(t("工作区有未提交的改动，先提交或暂存", "The working tree has uncommitted changes; commit or stash them first"));
     const branch = git("rev-parse", "--abbrev-ref", "HEAD");
@@ -724,7 +717,6 @@ function cmdVerify([tag]) {
   // Notes larger than the app accepts would fail the release workflow only
   // after the build; this finds them before the tag is pushed.
   notesPayloads(version);
-
   // Before pushing, the files checked above must be the ones the tag carries.
   // In the workflow the checkout is the tagged commit itself, so this holds.
   const requiredGit = (args, missingTagMessage) => {
@@ -770,12 +762,6 @@ const noEntry = (version) =>
   t(`${CHANGELOG} 里没有 ${version ?? "（未指定版本）"} 的条目`, `${CHANGELOG} has no entry for ${version ?? "(no version given)"}`);
 const noPubkey = () => t(`${APP_CONF} 没有配置更新签名公钥`, `${APP_CONF} has no update signing public key`);
 const notSemver = (version) => t(`「${version}」不是有效的语义化版本号`, `"${version}" is not a valid semantic version`);
-
-/** Without it the released app can verify, and therefore install, no update. */
-function requirePubkey() {
-  if (!JSON.parse(read(APP_CONF)).updater?.pubkey) fail(noPubkey());
-  pqConfig();
-}
 
 /** The post-quantum keys the app is built with (none before they are set up). */
 function pqConfig() {
