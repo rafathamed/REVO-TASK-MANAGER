@@ -1,0 +1,8 @@
+{
+  "crates/revo-core/src": [],
+  "crates/revo-service/src": [],
+  "crates/revo-app/src": [],
+  "crates/revo-view-logic/src": [],
+  "src-gpui/src": [],
+  "crates/revo-update-signature/src": []
+}

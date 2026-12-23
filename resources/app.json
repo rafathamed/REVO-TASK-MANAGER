@@ -1,0 +1,25 @@
+{
+  "productName": "REVO TASK MANAGER",
+  "version": "0.1.0",
+  "identifier": "com.rafathamed.revo.taskmanager",
+  "publisher": "RAFAT HAMED",
+  "copyright": "© 2026 RAFAT HAMED; original Argus and third-party components retain their respective notices.",
+  "homepage": "https://github.com/rafathamed/REVO-TASK-MANAGER",
+  "community": {
+    "url": "",
+    "group": "",
+    "discord": "",
+    "channel": ""
+  },
+  "window": {
+    "width": 1000,
+    "height": 680,
+    "minWidth": 640,
+    "minHeight": 480
+  },
+  "updater": {
+    "pubkey": "",
+    "pqPubkeys": [],
+    "pqRequired": false
+  }
+}
