@@ -534,7 +534,7 @@
     "check": "Check for updates",
     "auto": {
       "title": "Check for updates automatically",
-      "desc": "Checks once a day. New versions are downloaded only after you click Download, and are installed only after a separate confirmation."
+      "desc": "Checks once a day. Update installers are downloaded only after you click Download, and are installed only after a separate confirmation."
     },
     "whatsNew": {
       "title": "Show what's new after updating",

@@ -534,7 +534,7 @@
     "check": "Nach Updates suchen",
     "auto": {
       "title": "Automatisch nach Updates suchen",
-      "desc": "Prüft einmal täglich. Neue Versionen werden erst nach einem Klick auf „Herunterladen“ geladen und nur nach einer separaten Bestätigung installiert."
+      "desc": "Prüft einmal täglich. Update-Installationsprogramme werden erst nach einem Klick auf „Herunterladen“ geladen und nur nach einer separaten Bestätigung installiert."
     },
     "whatsNew": {
       "title": "Neuerungen nach dem Update anzeigen",

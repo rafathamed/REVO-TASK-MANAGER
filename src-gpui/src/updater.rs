@@ -1,8 +1,9 @@
 //! In-app updates from GitHub Releases.
 //!
 //! A background thread checks a minute after start and then daily. It reads
-//! release metadata only; the installer is downloaded only after the user
-//! explicitly asks. The release manifest carries the installer's SHA-256
+//! release metadata and may fetch a small language-specific release-notes JSON
+//! file when the manifest lists one; the installer is downloaded only after
+//! the user explicitly asks. The release manifest carries the installer's SHA-256
 //! checksum, which REVO verifies against the downloaded bytes before marking
 //! the installer ready. Installing remains a separate user action.
 //!

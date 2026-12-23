@@ -11,7 +11,7 @@ This page describes update checks, notifications, GitHub releases, and installer
 
 ## When an update is available
 
-REVO reads version information from the REVO GitHub Releases repository and displays the available version and release notes in the app.
+REVO reads release metadata from the REVO GitHub Releases repository. If a manifest lists translated release notes, it may also fetch the selected language's small JSON notes file to display in the app.
 
 For an installed copy, click **Download** in REVO. The app downloads the installer from GitHub and checks its SHA-256 checksum against the value in the release manifest. Only after the checksum matches does the app offer **Restart and update**. Installing is a separate action and may require administrator permission.
 
@@ -29,6 +29,6 @@ Release notes use the current interface language when a translation is available
 
 ## Network and privacy
 
-Update checks and installer downloads use GitHub over HTTPS. An installer is downloaded only after the user clicks **Download**. REVO does not use Cloudflare mirrors, custom proxies, other update servers, or background telemetry. GitHub receives normal request metadata such as public IP, request time, resource URL, and user-agent. REVO does not upload process lists, hardware inventories, settings, history, or diagnostic logs.
+Background checks retrieve release metadata and may fetch a language-specific release-notes JSON file when the manifest lists one. Installer binaries are downloaded only after the user clicks **Download**. REVO does not use Cloudflare mirrors, custom proxies, other update servers, or background telemetry. GitHub receives normal request metadata such as public IP, request time, resource URL, and user-agent. REVO does not upload process lists, hardware inventories, settings, history, or diagnostic logs.
 
 See the [network audit](../../../NETWORK_AUDIT.md) for the full scope and validation limitations.

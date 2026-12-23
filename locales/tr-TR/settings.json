@@ -534,7 +534,7 @@
     "check": "Güncellemeleri denetle",
     "auto": {
       "title": "Güncellemeleri otomatik denetle",
-      "desc": "Günde bir kez denetler. Yeni sürümler yalnızca İndir'e tıkladıktan sonra indirilir ve ayrı bir onaydan sonra yüklenir."
+      "desc": "Günde bir kez denetler. Güncelleme yükleyicileri yalnızca İndir'e tıkladıktan sonra indirilir ve ayrı bir onaydan sonra yüklenir."
     },
     "whatsNew": {
       "title": "Güncellemeden sonra yenilikleri göster",

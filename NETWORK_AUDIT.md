@@ -18,8 +18,10 @@ been removed from this desktop-only REVO repository.
   *.githubusercontent.com.
 - The updater bypasses system proxies; mirror and custom proxy routes are not
   exposed in Settings.
-- Background update checks retrieve release metadata only. An installer is
-  downloaded only after the user explicitly clicks Download in the app.
+- Background update checks retrieve release metadata and may fetch a small,
+  language-specific release-notes JSON file when the manifest lists one.
+- Installer binaries are downloaded only after the user explicitly clicks
+  Download in the app.
 - The app verifies the downloaded installer against the SHA-256 checksum in
   the GitHub release manifest before marking it ready. Installation requires
   a separate user action; there is no silent download, automatic install, or
@@ -37,8 +39,8 @@ been removed from this desktop-only REVO repository.
 ## User-initiated network activity
 
 Opening the repository, discussions, or a release page launches the user's
-default browser. Update checks and explicit installer downloads contact GitHub
-directly. GitHub receives normal request metadata, including public IP, request
+default browser. Update checks, optional release-notes JSON fetches, and
+explicit installer downloads contact GitHub directly. GitHub receives normal request metadata, including public IP, request
 time, resource URL, and user-agent. REVO does not send process lists, hardware
 inventories, settings, history, file paths, or diagnostic logs.
 

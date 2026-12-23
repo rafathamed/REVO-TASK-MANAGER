@@ -541,7 +541,7 @@
     "check": "Rechercher des mises à jour",
     "auto": {
       "title": "Rechercher automatiquement les mises à jour",
-      "desc": "Vérifie une fois par jour. Les nouvelles versions ne sont téléchargées qu’après avoir cliqué sur « Télécharger » et ne sont installées qu’après une confirmation distincte."
+      "desc": "Vérifie une fois par jour. Les programmes d’installation des mises à jour ne sont téléchargés qu’après avoir cliqué sur « Télécharger » et ne sont installés qu’après une confirmation distincte."
     },
     "whatsNew": {
       "title": "Afficher les nouveautés après la mise à jour",

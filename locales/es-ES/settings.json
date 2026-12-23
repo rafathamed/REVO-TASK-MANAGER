@@ -541,7 +541,7 @@
     "check": "Buscar actualizaciones",
     "auto": {
       "title": "Buscar actualizaciones automáticamente",
-      "desc": "Comprueba una vez al día. Las nuevas versiones solo se descargan al pulsar «Descargar» y se instalan únicamente tras una confirmación aparte."
+      "desc": "Comprueba una vez al día. Los instaladores de actualización solo se descargan al pulsar «Descargar» y se instalan tras una confirmación aparte."
     },
     "whatsNew": {
       "title": "Mostrar novedades después de actualizar",

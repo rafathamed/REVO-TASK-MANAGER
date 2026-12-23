@@ -541,7 +541,7 @@
     "check": "Verificar atualizações",
     "auto": {
       "title": "Verificar atualizações automaticamente",
-      "desc": "Verifica uma vez por dia. Novas versões só são baixadas depois de clicar em Baixar e instaladas após uma confirmação separada."
+      "desc": "Verifica uma vez por dia. Os instaladores de atualização só são baixados depois de clicar em Baixar e instalados após uma confirmação separada."
     },
     "whatsNew": {
       "title": "Mostrar novidades após atualizar",
