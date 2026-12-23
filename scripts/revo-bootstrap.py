@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Import a pinned Argus snapshot into the independent REVO repository."""
+"""Import a pinned Argus snapshot into the independent REVO repository.
+The import is pinned and runs only on the dedicated integration branch.
+"""
 from __future__ import annotations
 import json, os, shutil, subprocess
 from pathlib import Path
