@@ -133,9 +133,9 @@ macOS 支持已列入[路线图](roadmap.md)。社区的 macOS 分支稳定之�
 
 现有语言的译文仍可改进：用“翻译问题”模板提交 Issue，或直接修改 `locales/`，规则见[多语言](development/i18n.md)。
 
-### 许可证与官网抓取策略
+### 许可证与网络策略
 
-REVO 继续采用 `AGPL-3.0-or-later`；官网的 `robots.txt` 目前没有按名称封禁特定机构爬虫的计划。结论见 [#779](https://github.com/rafathamed/REVO-TASK-MANAGER/pull/779) 与 [#778](https://github.com/rafathamed/REVO-TASK-MANAGER/pull/778)。
+REVO 采用 AGPL-3.0-or-later。已安装的桌面应用仅允许通过 HTTPS 检查 REVO GitHub Releases；不使用官网、镜像、代理、遥测或外部更新服务。详细范围见 [网络审查报告](../NETWORK_AUDIT.md)。
 
 ## 提出未列出的需求
 

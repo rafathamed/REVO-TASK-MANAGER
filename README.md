@@ -25,7 +25,9 @@ the full license, and third-party notices are retained.
 See the Windows build guide in docs/development/README.md.
 Primary build command:
 
-    node scripts/build.mjs --arch x64
+```powershell
+node scripts/build.mjs --arch x64
+```
 
 See NETWORK_AUDIT.md for the network review and its validation limits.
 

@@ -10,7 +10,7 @@ crash-report uploads.
 The installed application is limited to HTTPS GitHub update checks for this
 repository:
 
-https://github.com/rafathamed/REVO-TASK-MANAGER
+[GitHub repository](https://github.com/rafathamed/REVO-TASK-MANAGER)
 
 When automatic checking is enabled, REVO checks after startup and periodically.
 The user can also start a check manually. GitHub receives ordinary request

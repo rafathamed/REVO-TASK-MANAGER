@@ -151,7 +151,7 @@ REVO 运行时每 5 秒记录一帧，数值为这 5 秒内各次采样的平均
 
 ## 存储位置与保留策略
 
-历史记录默认按 UTC 日保存在 `%LOCALAPPDATA%\com.rafathamed.revo.taskmanager\history`，默认保留 30 天、上限 2 GB，早于 7 天的记录合并为每分钟一帧；保存位置、保留上限、合并时机与记录内容均可在[数据与历史](settings/data.md)中调整。
+历史记录默认按 UTC 日保存在 `%LOCALAPPDATA%\\com.rafathamed.revo.taskmanager\\history`。默认保留 30 天、上限 2 GB；早于 7 天的记录合并为每分钟一帧。保存位置、保留上限、合并时机与记录内容均可在[数据与历史](settings/data.md)中调整。
 
 ## 文件格式
 

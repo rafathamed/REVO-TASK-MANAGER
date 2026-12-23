@@ -34,7 +34,7 @@ Switching pages, sorting and selecting another row take REVO no more than 90 ms 
 
 The idle PC is an AMD Ryzen 9 9950X desktop (3840×2160, 150% scaling, 165 Hz) with about 12% CPU in use during the runs; the busy PC is an Intel Core i5-13500HX laptop (3200×1800, 125% scaling, 100 Hz) that kept running its usual programs, with about 76% CPU in use.
 
-Both run Windows 11 26H2, the same REVO release build (0.8.0+1736) and their own Windows Task Manager, both programs as administrator, with a 1240×800 DIP client area and the CPU performance page showing overall utilization. Page switches, launches and restores were measured 6 times each, sorting and row selection 12 times each. See [homepage benchmark data notes](../../website/src/data/README.md) for methodology and raw data.
+Both run Windows 11 26H2, the same REVO release build (0.8.0+1736) and their own Windows Task Manager, both programs as administrator, with a 1240×800 DIP client area and the CPU performance page showing overall utilization. Page switches, launches and restores were measured 6 times each, sorting and row selection 12 times each..
 
 ## Feature comparison
 

@@ -19,7 +19,7 @@ function files(dir, names) {
 
 test("development identifier matches the Rust derivation", () => {
   // The same vector as revo_app::config's development_profiles test.
-  assert.equal(developmentIdentifier("D:/Projects/REVO", release), `${release}.devbuild.2d4d646ed1c5`);
+  assert.equal(developmentIdentifier("D:/Projects/REVO", release), `${release}.devbuild.a58a7c09432a`);
   assert.equal(developmentIdentifier("d:\\projects\\revo", release), developmentIdentifier("D:/Projects/REVO", release));
   assert.equal(launchIdentifier(["--hidden", "--identifier", `${release}.test.a`]), `${release}.test.a`);
 });

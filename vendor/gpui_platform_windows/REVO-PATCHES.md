@@ -1,4 +1,4 @@
-# Argus patches
+# REVO-maintained patches
 
 During continuous animation the frame clock queues one validated `WM_GPUI_FRAME_READY` per demanding window. An earlier paint consumes the pending request. The first tick, a tick during painting and failed posts use ordinary invalidation. This keeps the vblank cadence when ordinary messages delay `WM_PAINT` (`src/platform.rs`, `src/events.rs`, `src/frame_clock.rs`).
 
@@ -83,3 +83,6 @@ When the pointer leaves the window, `WM_MOUSELEAVE` or `WM_NCMOUSELEAVE` moves G
 Extreme-condition hardening patches:
 - `src/display.rs` handles anisotropic monitor DPI without panicking (`assert_eq!(dpi_x, dpi_y)` replaced with a deduplicated warning and `dpi_x.max(dpi_y)` defaulting to `USER_DEFAULT_SCREEN_DPI` when zero).
 - `src/platform.rs`, `src/events.rs`, `src/vsync.rs`, and `src/frame_clock.rs` defer `WM_POWERBROADCAST` callbacks (including `PBT_APMSUSPEND`, `PBT_APMRESUMEAUTOMATIC`, and power-saving changes, reading `POWERBROADCAST_SETTING` synchronously before posting) via `WM_GPUI_POWER_BROADCAST` to avoid `AppCell` re-entrancy panics during COM calls, mark the frame clock's DWM refresh interval dirty on `WM_DISPLAYCHANGE` and `PBT_APMRESUMEAUTOMATIC` (`VSyncProvider::refresh_interval` / `ClockDriver::set_interval`), and cap input draining in `run_foreground_task` to 64 messages per turn so 4–8 kHz pointers cannot starve paints or tasks.
+
+
+These are REVO-maintained patches to vendored GPUI snapshots. The source filenames retain upstream identifiers where required by the vendored module declarations; upstream copyright and license notices remain unchanged.

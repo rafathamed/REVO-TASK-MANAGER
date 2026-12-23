@@ -98,6 +98,6 @@ REVO 核验安装包签名及绑定的版本号，仅安装高于当前版本且
 从 v0.5.0 及之后版本升级时，应用设置、界面偏好与日志均保留；v0.6.0 及之后版本写下的历史文件可继续查看。v0.5.0 写下的历史文件无法查看，升级前如需保留，先退出 REVO 并备份历史文件夹。
 
 > [!WARNING]
-> 降级到旧版 REVO 前，先备份 `%APPDATA%\com.rafathamed.revo.taskmanager\settings.json` 与历史目录：旧版无法读取新版历史与进程观察文件，且旧版保存设置时会丢弃新版新增的配置项（如新增的监控阈值）。
+> 降级到旧版 REVO 前，先备份 `%APPDATA%\\com.rafathamed.revo.taskmanager\\settings.json` 与历史目录。旧版无法读取新版历史与进程观察文件。旧版保存设置时还会丢弃新版新增的配置项（如新增的监控阈值）。
 
 实现细节见[原生宿主](../../architecture/host.md)。

@@ -110,4 +110,4 @@ Settings are stored in `%APPDATA%\com.rafathamed.revo.taskmanager`, and history 
 
 </details>
 
-For other questions, ask in [GitHub Discussions](https://github.com/rafathamed/REVO-TASK-MANAGER/discussions/categories/q-a) or follow the [Contributing guide](../../.github/CONTRIBUTING.md) to report a bug.
+For other questions, ask in [GitHub Discussions](https://github.com/rafathamed/REVO-TASK-MANAGER/discussions/categories/q-a) or follow the [Contributing guide](../../docs/development/README.md) to report a bug.
