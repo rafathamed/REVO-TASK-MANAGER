@@ -739,14 +739,7 @@ impl Desktop {
             .errors
             .get("install")
             .map(|error| error.text.clone())
-            .or_else(|| {
-                status
-                    .filter(|_| matches!(
-                        state,
-                        Some(UpdatePhase::Error | UpdatePhase::Available | UpdatePhase::Ready)
-                    ))
-                    .and_then(|status| status.error.clone())
-            })
+            .or_else(|| status.and_then(|status| status.error.clone()))
             .filter(|f| !f.is_empty());
         let target_open = target.clone();
         let mut footer = self.dialog_footer().child(
