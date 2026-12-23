@@ -372,7 +372,7 @@ def main() -> None:
     patch_runtime_network()
     remove_old_surfaces()
     write_project_docs()
-    write_ci_workflow()
+    # CI workflow is installed separately through the repository API.
     print("REVO source import and transformation completed.")
 
 if __name__ == "__main__":
