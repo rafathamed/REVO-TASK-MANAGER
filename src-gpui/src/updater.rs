@@ -413,17 +413,21 @@ impl ReleaseSource {
         } else {
             original.as_str()
         };
+        // A manifest may name only the exact asset generated for this
+        // version and architecture in this repository. Do not accept a
+        // different GitHub path merely because its host is github.com.
+        if github_url != upstream {
+            return Err(tr!("updater.addressInvalid"));
+        }
         match self {
             // Direct requests go to GitHub alone: another host a manifest
-            // names would learn this computer's address. A proxy's own host
-            // stays the one asked.
-            Self::GitHub => via(github_url, None)
+            // names would learn this computer's address.
+            Self::GitHub => via(&upstream, None)
                 .ok()
                 .filter(on_github)
                 .ok_or_else(|| tr!("updater.addressInvalid")),
-            Self::Proxy(prefix) => via(github_url, Some(prefix)),
-            Self::Official if github_url == upstream => via(&mirror, None),
-            Self::Official => Err(tr!("updater.notFound")),
+            Self::Proxy(prefix) => via(&upstream, Some(prefix)),
+            Self::Official => via(&mirror, None),
         }
     }
 
