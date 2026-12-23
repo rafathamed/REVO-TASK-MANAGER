@@ -381,7 +381,6 @@ version = "0.1.0"
 dependencies = [
  "revo-core",
  "embed-resource",
- "reqwest 0.13.5",
  "serde",
  "serde_json",
  "sha2",
