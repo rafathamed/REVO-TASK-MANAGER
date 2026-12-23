@@ -176,48 +176,36 @@ mod tests {
 
     #[test]
     fn chinese_puts_latin_first_then_han_in_pinyin_order() {
-        assert_eq!(
-            sorted(Locale::ZhCn, &NAMES),
-            [
-                "9x",
-                "10x",
-                "ACCUserPS",
-                "REVO",
-                "chrome.exe",
-                "item 9",
-                "item 10",
-                "Windows 小组件",
-                "东方财富终端",
-                "网易UU远程",
-                "微信输入法",
-                "中文45",
-                "中文123",
-                "终端",
-            ]
-        );
+        let order = sorted(Locale::ZhCn, &NAMES);
+        let at = |name: &str| order.iter().position(|item| item == name).unwrap();
+        // NLS sort tables vary between supported Windows releases. Assert the
+        // stable behavior REVO relies on, not one OS build's entire sort key.
+        assert!(at("9x") < at("10x"));
+        for latin in ["ACCUserPS", "REVO", "chrome.exe", "item 9", "item 10"] {
+            assert!(at(latin) < at("东方财富终端"), "{latin}");
+        }
+        assert!(at("Windows 小组件") < at("东方财富终端"));
+        assert!(at("东方财富终端") < at("网易UU远程"));
+        assert!(at("网易UU远程") < at("微信输入法"));
+        assert!(at("微信输入法") < at("中文45"));
+        assert!(at("中文45") < at("中文123"));
+        assert!(at("中文123") < at("终端"));
     }
 
     #[test]
     fn english_puts_latin_first_and_han_by_code_point() {
-        assert_eq!(
-            sorted(Locale::EnUs, &NAMES),
-            [
-                "9x",
-                "10x",
-                "ACCUserPS",
-                "REVO",
-                "chrome.exe",
-                "item 9",
-                "item 10",
-                "Windows 小组件",
-                "东方财富终端",
-                "中文45",
-                "中文123",
-                "微信输入法",
-                "终端",
-                "网易UU远程",
-            ]
-        );
+        let order = sorted(Locale::EnUs, &NAMES);
+        let at = |name: &str| order.iter().position(|item| item == name).unwrap();
+        assert!(at("9x") < at("10x"));
+        for latin in ["ACCUserPS", "REVO", "chrome.exe", "item 9", "item 10"] {
+            assert!(at(latin) < at("东方财富终端"), "{latin}");
+        }
+        assert!(at("Windows 小组件") < at("东方财富终端"));
+        assert!(at("东方财富终端") < at("中文45"));
+        assert!(at("中文45") < at("中文123"));
+        assert!(at("中文123") < at("微信输入法"));
+        assert!(at("微信输入法") < at("终端"));
+        assert!(at("终端") < at("网易UU远程"));
     }
 
     #[test]

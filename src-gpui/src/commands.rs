@@ -795,7 +795,7 @@ mod tests {
         };
         assert_eq!(
             page(Locale::EnUs, "changelog").as_deref(),
-            Some("https://github.com/rafathamed/REVO-TASK-MANAGER/en/changelog/")
+            Some("https://github.com/rafathamed/REVO-TASK-MANAGER/releases")
         );
         assert_eq!(
             page(Locale::ZhCn, "download").as_deref(),

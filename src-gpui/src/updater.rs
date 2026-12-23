@@ -908,7 +908,7 @@ fn offers(channel: UpdateChannel, version: &str) -> bool {
         || semver::Version::parse(version).is_ok_and(|version| version.pre.is_empty())
 }
 
-/// Checks the chosen channel and downloads a newer release. Does nothing while
+/// Checks the chosen channel and offers a newer release without downloading it. Does nothing while
 /// another check, download or install is under way. With an update already
 /// downloaded the check runs quietly: that update stays offered unless a
 /// newer one replaces it. What it finds after a reset (another channel) is
@@ -1996,38 +1996,28 @@ mod tests {
     }
 
     #[test]
-    fn mirrored_manifests_and_installers_fall_back_to_the_same_upstream_version() {
+    fn github_manifests_and_assets_are_pinned_to_this_repository() {
+        let source = ReleaseSource::GitHub;
         let version = "1.2.3-beta.1";
         for arch in ["x64", "arm64"] {
             let upstream = Url::parse(&format!(
                 "{REPO}/releases/download/v{version}/REVO_{version}_{arch}-setup.exe"
             ))
             .unwrap();
-            let mirror = ReleaseSource::Official
-                .artifact_for(&upstream, version, arch)
-                .unwrap();
             assert_eq!(
-                mirror.host_str(),
-                Some("dl.github.com/rafathamed/REVO-TASK-MANAGER")
-            );
-            assert_eq!(
-                ReleaseSource::GitHub
-                    .artifact_for(&mirror, version, arch)
-                    .unwrap(),
+                source.artifact_for(&upstream, version, arch).unwrap(),
                 upstream
             );
-            assert_eq!(
-                ReleaseSource::Proxy("https://example.org/".into())
-                    .artifact_for(&mirror, version, arch)
-                    .unwrap()
-                    .as_str(),
-                format!("https://example.org/{upstream}")
-            );
-            assert!(
-                ReleaseSource::Official
-                    .artifact_for(&upstream, "1.2.2", arch)
-                    .is_err()
-            );
+            for foreign in [
+                format!("https://github.com/other/project/releases/download/v{version}/REVO_{version}_{arch}-setup.exe"),
+                format!("https://github.com/rafathamed/REVO-TASK-MANAGER/releases/download/v1.2.2/REVO_{version}_{arch}-setup.exe"),
+                format!("https://downloads.example.net/v{version}/REVO_{version}_{arch}-setup.exe"),
+            ] {
+                assert!(
+                    source.artifact_for(&Url::parse(&foreign).unwrap(), version, arch).is_err(),
+                    "{foreign}"
+                );
+            }
         }
         for (channel, split, file) in [
             (UpdateChannel::Stable, false, "latest.json"),
@@ -2036,17 +2026,7 @@ mod tests {
             (UpdateChannel::Beta, true, "beta-v2.json"),
         ] {
             assert_eq!(
-                ReleaseSource::Official
-                    .manifest(channel, split)
-                    .unwrap()
-                    .as_str(),
-                format!("{OFFICIAL_FEEDS}/{file}")
-            );
-            assert_eq!(
-                ReleaseSource::GitHub
-                    .manifest(channel, split)
-                    .unwrap()
-                    .as_str(),
+                source.manifest(channel, split).unwrap().as_str(),
                 format!("{REPO}/releases/latest/download/{file}")
             );
         }
@@ -2138,45 +2118,37 @@ mod tests {
         }
     }
 
-    /// The direct route connects to GitHub alone. A manifest that names
-    /// another host (one a proxy answered with, say) fails on it, before any
-    /// request; proxies keep their own host.
+    /// The direct route accepts only this repository's exact release asset.
     #[test]
     fn a_direct_download_goes_to_github_only() {
         let (version, arch) = ("1.2.3", "x64");
         let file = format!("REVO_{version}_{arch}-setup.exe");
         let upstream = Url::parse(&format!("{REPO}/releases/download/v{version}/{file}")).unwrap();
-        let mirror = Url::parse(&format!("{OFFICIAL_DOWNLOADS}/v{version}/{file}")).unwrap();
-        for original in [&upstream, &mirror] {
-            assert_eq!(
-                ReleaseSource::GitHub
-                    .artifact_for(original, version, arch)
-                    .unwrap(),
-                upstream
-            );
-        }
-        let foreign = [
+        assert_eq!(
+            ReleaseSource::GitHub
+                .artifact_for(&upstream, version, arch)
+                .unwrap(),
+            upstream
+        );
+        for foreign in [
             format!("https://downloads.example.net/v{version}/{file}"),
-            format!("https://github.com.example.net/v{version}/{file}"),
-            // The mirror, but not this release's entry there.
-            format!("{OFFICIAL_DOWNLOADS}/v1.2.2/{file}"),
-        ];
-        for original in foreign.map(|url| Url::parse(&url).unwrap()) {
+            format!("https://github.com.example.net/rafathamed/REVO-TASK-MANAGER/releases/download/v{version}/{file}"),
+            format!("https://github.com/other/project/releases/download/v{version}/{file}"),
+            format!("{REPO}/releases/download/v1.2.2/{file}"),
+        ] {
+            let address = Url::parse(&foreign).unwrap();
             assert!(
                 ReleaseSource::GitHub
-                    .artifact_for(&original, version, arch)
+                    .artifact_for(&address, version, arch)
                     .is_err(),
-                "{original}"
+                "{address}"
             );
             assert!(
-                ReleaseSource::Official
-                    .artifact_for(&original, version, arch)
-                    .is_err()
+                ReleaseSource::Proxy("https://proxy.example/".into())
+                    .artifact_for(&address, version, arch)
+                    .is_err(),
+                "{address}"
             );
-            let proxied = ReleaseSource::Proxy("https://example.org/".into())
-                .artifact_for(&original, version, arch)
-                .unwrap();
-            assert_eq!(proxied.host_str(), Some("example.org"));
         }
     }
 
@@ -2223,7 +2195,7 @@ mod tests {
     fn signatures_cover_the_data_and_the_version() {
         assert!(verify_signed(DATA, DATA_SIG, TEST_KEY, "1.2.3").is_ok());
         assert!(verify_signed(DATA, DATA_SIG, TEST_KEY, "v1.2.3").is_ok());
-        assert!(verify_signed(b"revo signed datA", DATA_SIG, TEST_KEY, "1.2.3").is_err());
+        assert!(verify_signed(b"argus signed datA", DATA_SIG, TEST_KEY, "1.2.3").is_err());
         // Another version's signature cannot vouch for this one.
         assert!(verify_signed(DATA, DATA_SIG, TEST_KEY, "1.2.4").is_err());
         assert!(verify_signed(DATA, DATA_SIG_UNVERSIONED, TEST_KEY, "1.2.3").is_err());
@@ -2538,26 +2510,26 @@ mod tests {
         };
         let mut inner = ready("0.9.0");
         let taken = take_up(&mut inner, found("0.8.0"), "");
-        assert!(taken.download);
+        assert!(!taken.download, "checks never download without user consent");
         assert!(taken.withdrawn, "its files go too");
-        download_failed(&mut inner, taken.previous, "failed".into());
         assert_eq!(
             (inner.status.state, inner.status.version.as_deref()),
-            (UpdatePhase::Error, Some("0.8.0"))
+            (UpdatePhase::Available, Some("0.8.0"))
         );
         assert!(inner.ready.is_none());
         assert!(inner.start_install().is_none());
 
         let mut inner = ready("0.8.0");
         let taken = take_up(&mut inner, found("0.9.0"), "");
-        assert!(taken.download);
+        assert!(!taken.download);
         assert!(!taken.withdrawn);
-        download_failed(&mut inner, taken.previous, "failed".into());
         assert_eq!(
             (inner.status.state, inner.status.version.as_deref()),
-            (UpdatePhase::Ready, Some("0.8.0"))
+            (UpdatePhase::Available, Some("0.9.0"))
         );
-        assert_eq!(inner.start_install().unwrap().version, "0.8.0");
+        // The previous verified installer remains on disk, but the newer
+        // release is only offered; it is not silently downloaded or installed.
+        assert_eq!(inner.ready.as_ref().unwrap().version, "0.8.0");
 
         // The kept release found again: nothing to download.
         let mut inner = ready("0.8.0");
@@ -2565,17 +2537,13 @@ mod tests {
         assert!(!taken.download && !taken.withdrawn);
         assert_eq!(inner.status.state, UpdatePhase::Ready);
 
-        // Another build of the kept release, which ranks the same: not a
-        // withdrawal, so the kept one stays offered should it fail.
+        // Another build of the kept release, which ranks the same, is still
+        // offered for a deliberate download from the GitHub release page.
         let mut inner = ready("0.9.0+2");
         let taken = take_up(&mut inner, found("0.9.0+1"), "");
-        assert!(taken.download);
+        assert!(!taken.download);
         assert!(!taken.withdrawn);
-        download_failed(&mut inner, taken.previous, "failed".into());
-        assert_eq!(
-            (inner.status.state, inner.status.version.as_deref()),
-            (UpdatePhase::Ready, Some("0.9.0+2"))
-        );
+        assert_eq!(inner.status.state, UpdatePhase::Available);
     }
 
     /// A check waits until the installer kept from the last run is read

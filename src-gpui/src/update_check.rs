@@ -155,7 +155,7 @@ mod tests {
         let entry = |arch: &str| {
             let mut fields = json!({
                 "signature": DATA_SIG,
-                "url": format!("https://example.invalid/v1.2.3/REVO_1.2.3_{arch}-setup.exe"),
+                "url": format!("https://github.com/rafathamed/REVO-TASK-MANAGER/releases/download/v1.2.3/REVO_1.2.3_{arch}-setup.exe"),
             });
             if let Some(pq) = pq {
                 fields["pqSignature"] = json!(pq);

@@ -290,7 +290,7 @@ mod tests {
         let [platform, _] = crate::platform::update_targets();
         assert!(matches!(
             parse_release(
-                serde_json::json!({"version":"999.0.0","platforms":{platform:{"url":"https://example.invalid/update.exe"}}}),
+                serde_json::json!({"version":"999.0.0","platforms":{platform:{"url":"https://github.com/rafathamed/REVO-TASK-MANAGER/releases/download/v999.0.0/REVO_999.0.0_x64-setup.exe"}}}),
                 &TrustedKeys::default(),
                 &installed(),
                 false
@@ -313,7 +313,7 @@ mod tests {
                     "version": version,
                     "platforms": {
                         &platform: {
-                            "url": "https://example.invalid/update.exe",
+                            "url": "https://github.com/rafathamed/REVO-TASK-MANAGER/releases/download/v999.0.0/REVO_999.0.0_x64-setup.exe",
                             "signature": "signature"
                         }
                     }
@@ -346,7 +346,7 @@ mod tests {
         let [platform, _] = crate::platform::update_targets();
         let entry = |extra: Value| {
             let mut fields = serde_json::json!({
-                "url": "https://example.invalid/update.exe",
+                "url": "https://github.com/rafathamed/REVO-TASK-MANAGER/releases/download/v999.0.0/REVO_999.0.0_x64-setup.exe",
                 "signature": "signature",
             });
             fields

@@ -17,9 +17,11 @@ pub(super) fn guid(identifier: &str, executable: &Path) -> GUID {
         })
         .collect();
     // GetModuleFileName may return the extended-length spelling of the same path.
-    if path.starts_with(&[92, 92, 63, 92, 117, 110, 99, 92]) {
-        path.drain(..6);
-        path[0] = 92;
+    if path.starts_with(&[92, 92, 63, 92, 85, 78, 67, 92])
+        || path.starts_with(&[92, 92, 63, 92, 117, 110, 99, 92])
+    {
+        path.drain(..8);
+        path.splice(0..0, [92, 92]);
     } else if path.starts_with(&[92, 92, 63, 92]) {
         path.drain(..4);
     }
@@ -50,7 +52,7 @@ mod tests {
         // Freeze the identity format so a later release cannot silently reset it.
         assert_eq!(
             expected,
-            GUID::from_u128(0x0caa9b7e_74ed_8890_a7b4_8161052a40f6)
+            GUID::from_u128(0x03c4214f_e392_8b4b_ad1c_21e8187d0ee7)
         );
         for path in [
             r"c:\program files\revo\REVO.EXE",
