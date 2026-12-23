@@ -2009,12 +2009,18 @@ mod tests {
                 upstream
             );
             for foreign in [
-                format!("https://github.com/other/project/releases/download/v{version}/REVO_{version}_{arch}-setup.exe"),
-                format!("https://github.com/rafathamed/REVO-TASK-MANAGER/releases/download/v1.2.2/REVO_{version}_{arch}-setup.exe"),
+                format!(
+                    "https://github.com/other/project/releases/download/v{version}/REVO_{version}_{arch}-setup.exe"
+                ),
+                format!(
+                    "https://github.com/rafathamed/REVO-TASK-MANAGER/releases/download/v1.2.2/REVO_{version}_{arch}-setup.exe"
+                ),
                 format!("https://downloads.example.net/v{version}/REVO_{version}_{arch}-setup.exe"),
             ] {
                 assert!(
-                    source.artifact_for(&Url::parse(&foreign).unwrap(), version, arch).is_err(),
+                    source
+                        .artifact_for(&Url::parse(&foreign).unwrap(), version, arch)
+                        .is_err(),
                     "{foreign}"
                 );
             }
@@ -2132,7 +2138,9 @@ mod tests {
         );
         for foreign in [
             format!("https://downloads.example.net/v{version}/{file}"),
-            format!("https://github.com.example.net/rafathamed/REVO-TASK-MANAGER/releases/download/v{version}/{file}"),
+            format!(
+                "https://github.com.example.net/rafathamed/REVO-TASK-MANAGER/releases/download/v{version}/{file}"
+            ),
             format!("https://github.com/other/project/releases/download/v{version}/{file}"),
             format!("{REPO}/releases/download/v1.2.2/{file}"),
         ] {
@@ -2510,7 +2518,10 @@ mod tests {
         };
         let mut inner = ready("0.9.0");
         let taken = take_up(&mut inner, found("0.8.0"), "");
-        assert!(!taken.download, "checks never download without user consent");
+        assert!(
+            !taken.download,
+            "checks never download without user consent"
+        );
         assert!(taken.withdrawn, "its files go too");
         assert_eq!(
             (inner.status.state, inner.status.version.as_deref()),

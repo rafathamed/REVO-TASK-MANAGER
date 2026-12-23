@@ -266,7 +266,10 @@ pub(crate) mod tests {
         // Development/CI builds may be unsigned until the owner provisions
         // the REVO-only signing key. The release workflow rejects this state.
         if public_key.is_empty() {
-            assert!(listed.is_empty(), "post-quantum keys require a release signing key");
+            assert!(
+                listed.is_empty(),
+                "post-quantum keys require a release signing key"
+            );
             assert!(!updater["pqRequired"].as_bool().unwrap_or(false));
             return;
         }
