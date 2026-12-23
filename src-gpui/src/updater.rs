@@ -482,7 +482,10 @@ pub fn normalize_proxy(proxy: &str) -> Result<String, String> {
 fn describe(e: &Error) -> String {
     match e {
         Error::ChecksumMismatch | Error::MissingChecksum => {
-            tr!("updater.downloadFailed", error = "SHA-256 checksum mismatch")
+            tr!(
+                "updater.downloadFailed",
+                error = "SHA-256 checksum mismatch"
+            )
         }
         Error::ReleaseNotFound | Error::Prerelease => tr!("updater.notFound"),
         Error::Reqwest(e) => RequestFailure::of(e).text(),
@@ -1854,14 +1857,8 @@ mod tests {
     fn settings_unread_hold_back_the_update_checks() {
         assert!(disabled_reason(false, false).is_none());
         assert!(disabled_reason(false, true).is_some());
-        assert_eq!(
-            disabled_reason(true, true),
-            disabled_reason(false, true)
-        );
-        assert_ne!(
-            disabled_reason(true, false),
-            disabled_reason(false, true)
-        );
+        assert_eq!(disabled_reason(true, true), disabled_reason(false, true));
+        assert_ne!(disabled_reason(true, false), disabled_reason(false, true));
     }
 
     #[test]

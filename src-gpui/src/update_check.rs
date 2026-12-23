@@ -155,7 +155,11 @@ mod tests {
             })
         };
         let [platform, nsis] = crate::platform::update_targets();
-        let arch = if cfg!(target_arch = "aarch64") { "arm64" } else { "x64" };
+        let arch = if cfg!(target_arch = "aarch64") {
+            "arm64"
+        } else {
+            "x64"
+        };
         json!({
             "version": "1.2.3",
             "platforms": { platform: entry(arch), nsis: entry(arch) },
@@ -176,7 +180,10 @@ mod tests {
         modified["platforms"][&platform]["sha256"] = json!("0".repeat(64));
         assert!(check_manifest(&modified, read, &keys(None, false).strict()).is_err());
         let mut missing = manifest();
-        missing["platforms"][&platform].as_object_mut().unwrap().remove("sha256");
+        missing["platforms"][&platform]
+            .as_object_mut()
+            .unwrap()
+            .remove("sha256");
         assert!(check_manifest(&missing, read, &keys(None, false).strict()).is_err());
     }
 

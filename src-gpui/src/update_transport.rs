@@ -1,8 +1,8 @@
 //! SHA-256 checked update transport. Application lifecycle and installation
 //! stay in updater.rs.
 use futures_util::{Stream, StreamExt};
-use sha2::{Digest, Sha256};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use std::{fmt, time::Duration};
 use url::Url;
 
