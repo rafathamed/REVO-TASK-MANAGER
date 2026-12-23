@@ -286,9 +286,9 @@ impl CellSpec {
                 // The count a handle leak alert is about, in its amber.
                 if processes
                     && field.key == "handles"
-                    && row.members().any(|m| {
-                        leaks.process_kind(m) == Some(revo_core::leaks::LeakKind::Handles)
-                    })
+                    && row
+                        .members()
+                        .any(|m| leaks.process_kind(m) == Some(revo_core::leaks::LeakKind::Handles))
                 {
                     spec.color = Some(p.io);
                 }
@@ -1742,14 +1742,14 @@ mod tests {
         CellKind, CellSpec, CellValues, Field, HintArea, NameFacts, Page, Row, Track, display_cell,
     };
     use crate::frontend::leaks::LeakAnnotations;
+    use gpui_kit::component::{Theme, ThemeMode};
+    use gpui_kit::{px, rgb};
+    use gpui_test::TestAppContext;
     use revo_core::{
         ProcessBirthMs, ProcessRow, Snapshot, WebViewInfo, services::ServiceInfo,
         startup::StartupItem,
     };
     use revo_view_logic::name_marks::Shown;
-    use gpui_kit::component::{Theme, ThemeMode};
-    use gpui_kit::{px, rgb};
-    use gpui_test::TestAppContext;
     use std::sync::Arc;
 
     fn field(key: &'static str, kind: CellKind) -> Field {

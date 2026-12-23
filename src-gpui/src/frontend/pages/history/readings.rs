@@ -6,9 +6,9 @@ use super::tip::TipList;
 use crate::frontend::charts;
 use crate::frontend::theme::{self, Palette, label};
 use crate::frontend::units::{ByteUnit, GIGA, KILO, MEGA, TERA};
+use gpui_kit::gpui::Hsla;
 use revo_core::hardware::Hardware;
 use revo_core::tr;
-use gpui_kit::gpui::Hsla;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Unit {

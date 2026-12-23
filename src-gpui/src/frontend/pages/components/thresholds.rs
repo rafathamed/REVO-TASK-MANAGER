@@ -10,9 +10,9 @@ use crate::frontend::monitors::{
 use crate::frontend::pages::settings::BODY_INDENT;
 use crate::frontend::widgets::ButtonExt;
 use crate::settings::{LIMIT_HOLDS, Limit, ThresholdsPatch};
+use gpui_kit::base::ElementExt;
 use revo_view_logic::heat::{GPU_HOT, HIGH, LOW_BATTERY};
 use revo_view_logic::units::{ByteUnit, MEGA};
-use gpui_kit::base::ElementExt;
 
 /// The columns' widths beside the reading's name, a limit's box and what
 /// comes before it (a check box, a "≤").

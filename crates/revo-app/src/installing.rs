@@ -103,8 +103,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn a_held_file_is_being_replaced_and_others_are_not() {
-        let file =
-            std::env::temp_dir().join(format!("revo-installing-{}.exe", std::process::id()));
+        let file = std::env::temp_dir().join(format!("revo-installing-{}.exe", std::process::id()));
         std::fs::write(&file, b"").unwrap();
         let other = std::env::temp_dir().join("revo-installing-other.exe");
         assert!(!super::underway(&file));

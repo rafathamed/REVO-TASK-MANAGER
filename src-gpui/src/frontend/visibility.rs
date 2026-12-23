@@ -2,9 +2,9 @@
 //! The rules are in `revo_view_logic::visibility` (no GPUI); their editor is here.
 use super::dialogs::Modal;
 use super::*;
+use gpui_kit::component::dialog::Dialog;
 use revo_view_logic::visibility::normalize;
 pub(super) use revo_view_logic::visibility::{RULES, Rules, preference};
-use gpui_kit::component::dialog::Dialog;
 use widgets::Tone;
 
 impl Desktop {

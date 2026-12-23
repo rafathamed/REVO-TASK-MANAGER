@@ -6,8 +6,8 @@ use crate::frontend::layout::anchor_probe;
 use crate::frontend::monitors::MonitorPatch;
 use crate::frontend::state::{ColorDrag, ColorPickerState, ColorTarget};
 use crate::settings::{DesktopMonitorPatch, TaskbarMonitorPatch};
-use revo_core::monitors::parse_hex_color;
 use gpui_kit::gpui::{linear_color_stop, linear_gradient, point, rgb};
+use revo_core::monitors::parse_hex_color;
 
 const POPOVER_WIDTH: f32 = 224.;
 const POPOVER_HEIGHT: f32 = 226.;

@@ -378,12 +378,8 @@ mod delete_tests {
         use super::hex_code;
         use serde_json::json;
         crate::catalog::register();
-        let hresult = |bits: u32| {
-            Some(revo_core::tr!(
-                "tasks.code",
-                code = format!("0x{bits:08X}")
-            ))
-        };
+        let hresult =
+            |bits: u32| Some(revo_core::tr!("tasks.code", code = format!("0x{bits:08X}")));
         assert_eq!(hex_code(&json!(2)), hresult(0x8007_0002));
         assert_eq!(hex_code(&json!(0x8000_4005u32)), hresult(0x8000_4005));
         assert_eq!(hex_code(&json!(-2147467259i32)), hresult(0x8000_4005));

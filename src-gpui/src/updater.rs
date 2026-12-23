@@ -41,8 +41,10 @@ use crate::settings::{UpdateChannel, UpdateRoute};
 
 /// The upstream repository and its official release distribution hosts.
 pub(crate) const REPO: &str = "https://github.com/rafathamed/REVO-TASK-MANAGER";
-const OFFICIAL_FEEDS: &str = "https://github.com/rafathamed/REVO-TASK-MANAGER/releases/latest/download";
-const OFFICIAL_DOWNLOADS: &str = "https://github.com/rafathamed/REVO-TASK-MANAGER/releases/download";
+const OFFICIAL_FEEDS: &str =
+    "https://github.com/rafathamed/REVO-TASK-MANAGER/releases/latest/download";
+const OFFICIAL_DOWNLOADS: &str =
+    "https://github.com/rafathamed/REVO-TASK-MANAGER/releases/download";
 /// Public GitHub proxies that served release downloads byte for byte when
 /// they were picked (2026-10). They come and go; users can enter their own.
 pub use revo_app::config::PROXY_PRESETS;
@@ -1219,7 +1221,11 @@ fn take_up(inner: &mut Inner, found: UpdateStatus, signature: &str) -> TakenUp {
     let size = if kept { inner.status.total } else { None };
     let portable = inner.status.portable;
     inner.status = UpdateStatus {
-        state: if kept { UpdatePhase::Ready } else { UpdatePhase::Available },
+        state: if kept {
+            UpdatePhase::Ready
+        } else {
+            UpdatePhase::Available
+        },
         received: size.unwrap_or_default(),
         total: size,
         portable,
@@ -1878,9 +1884,18 @@ mod tests {
     #[test]
     fn sources_are_github_only() {
         let proxy = "https://example.org/";
-        assert_eq!(sources(UpdateRoute::Direct, proxy), vec![ReleaseSource::GitHub]);
-        assert_eq!(sources(UpdateRoute::Proxy, proxy), vec![ReleaseSource::GitHub]);
-        assert_eq!(sources(UpdateRoute::Auto, proxy), vec![ReleaseSource::GitHub]);
+        assert_eq!(
+            sources(UpdateRoute::Direct, proxy),
+            vec![ReleaseSource::GitHub]
+        );
+        assert_eq!(
+            sources(UpdateRoute::Proxy, proxy),
+            vec![ReleaseSource::GitHub]
+        );
+        assert_eq!(
+            sources(UpdateRoute::Auto, proxy),
+            vec![ReleaseSource::GitHub]
+        );
     }
 
     #[test]
@@ -1991,7 +2006,10 @@ mod tests {
             let mirror = ReleaseSource::Official
                 .artifact_for(&upstream, version, arch)
                 .unwrap();
-            assert_eq!(mirror.host_str(), Some("dl.github.com/rafathamed/REVO-TASK-MANAGER"));
+            assert_eq!(
+                mirror.host_str(),
+                Some("dl.github.com/rafathamed/REVO-TASK-MANAGER")
+            );
             assert_eq!(
                 ReleaseSource::GitHub
                     .artifact_for(&mirror, version, arch)

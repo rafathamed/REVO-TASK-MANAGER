@@ -1511,10 +1511,8 @@ mod tests {
 
     #[test]
     fn update_preserves_taskmgr_recovery_files_and_proceeds_when_ifeo_is_held_by_other() {
-        let dir = std::env::temp_dir().join(format!(
-            "revo-install-ifeo-conflict-{}",
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("revo-install-ifeo-conflict-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let kept = [

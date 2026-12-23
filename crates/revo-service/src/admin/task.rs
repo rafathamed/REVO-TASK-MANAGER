@@ -549,7 +549,10 @@ mod tests {
         assert!(!revo_core::privilege::is_elevated());
         let scheduler = Scheduler::new().unwrap();
         let sid = security::current_sid().unwrap();
-        let id = format!("com.rafathamed.revo.taskmanager.test.revoke-{}", guid().unwrap());
+        let id = format!(
+            "com.rafathamed.revo.taskmanager.test.revoke-{}",
+            guid().unwrap()
+        );
         let other = format!("{id}-other");
         struct Tasks<'a>(&'a Scheduler, String, String, String);
         impl Drop for Tasks<'_> {
@@ -629,7 +632,10 @@ mod tests {
                 _apartment: Apartment(true),
             }
         };
-        let id = format!("com.rafathamed.revo.taskmanager.test.com-{}", std::process::id());
+        let id = format!(
+            "com.rafathamed.revo.taskmanager.test.com-{}",
+            std::process::id()
+        );
         let image = std::env::current_exe().unwrap();
         let registered = scheduler.register(&id, &sid, &image);
         println!("registration mode={mode}; result={registered:?}");

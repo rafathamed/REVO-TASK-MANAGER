@@ -1969,8 +1969,7 @@ impl Desktop {
                 .selected
                 .get(&self.nav.page)
                 .and_then(|key| self.process.rows.iter().position(|r| &r.key == key));
-            if let Some(index) =
-                revo_view_logic::type_ahead::next_match(&initials, selected, typed)
+            if let Some(index) = revo_view_logic::type_ahead::next_match(&initials, selected, typed)
             {
                 let key = self.process.rows[index].key.clone();
                 self.act(FrontendAction::Select(key.clone()), window, cx);

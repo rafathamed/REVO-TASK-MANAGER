@@ -349,7 +349,10 @@ mod tests {
         let dir =
             std::env::temp_dir().join(format!("revo-history-dispatch-{}", std::process::id()));
         core_history::prepare_directory(&dir, None).unwrap();
-        let host = Host::for_test("com.rafathamed.revo.taskmanager.test.history-dispatch", &dir);
+        let host = Host::for_test(
+            "com.rafathamed.revo.taskmanager.test.history-dispatch",
+            &dir,
+        );
         let mut rec = core_history::HistoryRecorder::new(dir.clone());
         for n in 0..10 {
             rec.record(&revo_core::Snapshot {
@@ -728,29 +731,53 @@ mod tests {
         use revo_core::i18n::Locale;
         // The website keeps Simplified Chinese at its root.
         assert_eq!(
-            app_commands::website_page("https://github.com/rafathamed/REVO-TASK-MANAGER", Locale::ZhCn, "/download/"),
+            app_commands::website_page(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER",
+                Locale::ZhCn,
+                "/download/"
+            ),
             "https://github.com/rafathamed/REVO-TASK-MANAGER/download/"
         );
         assert_eq!(
-            app_commands::website_page("https://github.com/rafathamed/REVO-TASK-MANAGER/", Locale::ZhTw, "/download/"),
+            app_commands::website_page(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER/",
+                Locale::ZhTw,
+                "/download/"
+            ),
             "https://github.com/rafathamed/REVO-TASK-MANAGER/zh-TW/download/"
         );
         // The website has no Hebrew pages: Hebrew opens the English ones.
         assert_eq!(
-            app_commands::website_page("https://github.com/rafathamed/REVO-TASK-MANAGER", Locale::HeIl, "/download/"),
-            app_commands::website_page("https://github.com/rafathamed/REVO-TASK-MANAGER", Locale::EnUs, "/download/")
+            app_commands::website_page(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER",
+                Locale::HeIl,
+                "/download/"
+            ),
+            app_commands::website_page(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER",
+                Locale::EnUs,
+                "/download/"
+            )
         );
         // Every language the website offers has its own address.
         let pages = Locale::ALL
             .iter()
             .filter(|locale| !matches!(locale, Locale::PtBr | Locale::HeIl | Locale::ArSa))
             .map(|locale| {
-                app_commands::website_page("https://github.com/rafathamed/REVO-TASK-MANAGER", *locale, "/download/")
+                app_commands::website_page(
+                    "https://github.com/rafathamed/REVO-TASK-MANAGER",
+                    *locale,
+                    "/download/",
+                )
             })
             .collect::<std::collections::HashSet<_>>();
         assert_eq!(pages.len(), Locale::ALL.len() - 3);
         assert_eq!(
-            app_commands::website_page("https://github.com/rafathamed/REVO-TASK-MANAGER", Locale::KoKr, "/download/"),
+            app_commands::website_page(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER",
+                Locale::KoKr,
+                "/download/"
+            ),
             "https://github.com/rafathamed/REVO-TASK-MANAGER/ko/download/"
         );
     }
@@ -759,7 +786,12 @@ mod tests {
     fn the_link_cards_open_only_their_own_pages() {
         use revo_core::i18n::Locale;
         let page = |locale, name| {
-            app_commands::project_page("https://github.com/rafathamed/REVO-TASK-MANAGER/", updater::REPO, locale, name)
+            app_commands::project_page(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER/",
+                updater::REPO,
+                locale,
+                name,
+            )
         };
         assert_eq!(
             page(Locale::EnUs, "changelog").as_deref(),
@@ -784,7 +816,9 @@ mod tests {
         );
         assert_eq!(
             page(Locale::EnUs, "aiAccess").as_deref(),
-            Some("https://github.com/rafathamed/REVO-TASK-MANAGER/en/docs/guide/settings/ai-access/")
+            Some(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER/en/docs/guide/settings/ai-access/"
+            )
         );
         for name in ["issues", "discussions", "releases"] {
             let address = page(Locale::DeDe, name).expect("repository page");
@@ -835,8 +869,10 @@ mod tests {
         let host = |store: SettingsStore| {
             let unread = store.unread();
             let active = store.get().history_dir.unwrap_or_else(|| history.clone());
-            let (updates, update_worker) =
-                updater::init_updates("com.rafathamed.revo.taskmanager.test.settings-unread", unread);
+            let (updates, update_worker) = updater::init_updates(
+                "com.rafathamed.revo.taskmanager.test.settings-unread",
+                unread,
+            );
             if unread {
                 assert!(!update_worker);
             }

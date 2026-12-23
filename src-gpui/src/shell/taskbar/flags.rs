@@ -215,10 +215,7 @@ mod tests {
 
     impl TestKey {
         fn new(name: &str) -> Self {
-            let path = HSTRING::from(format!(
-                r"Software\REVOTests\{name}-{}",
-                std::process::id()
-            ));
+            let path = HSTRING::from(format!(r"Software\REVOTests\{name}-{}", std::process::id()));
             let mut key = HKEY::default();
             unsafe {
                 RegCreateKeyExW(

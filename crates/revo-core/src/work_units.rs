@@ -696,7 +696,8 @@ mod tests {
     #[test]
     fn parses_work_unit_instance_names_including_pipes_in_titles() {
         let parsed =
-            parse_instance_name("WorkUnit|42|1234|1005|Tab: Issues | rafathamed/REVO-TASK-MANAGER").unwrap();
+            parse_instance_name("WorkUnit|42|1234|1005|Tab: Issues | rafathamed/REVO-TASK-MANAGER")
+                .unwrap();
         assert_eq!(parsed.0, 42);
         assert_eq!(parsed.1, 1234);
         assert_eq!(parsed.2, 1005);

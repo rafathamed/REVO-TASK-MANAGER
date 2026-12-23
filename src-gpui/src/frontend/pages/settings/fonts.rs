@@ -11,8 +11,8 @@ use super::*;
 use crate::frontend::monitors::{MonitorPatch, taskbar_ground};
 use crate::frontend::theme::Chosen;
 use crate::frontend::widgets::{ButtonExt, Tone};
-use revo_view_logic::fonts::{self, Family, FontRole};
 use gpui_kit::component::dialog::Dialog;
+use revo_view_logic::fonts::{self, Family, FontRole};
 use std::cell::RefCell;
 
 /// The list's rows, as high as a drop-down list's.

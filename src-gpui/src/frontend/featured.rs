@@ -6,8 +6,8 @@
 use super::dialogs::Modal;
 use super::layout::anchor_probe;
 use super::*;
-use revo_view_logic::featured::{Featured, ONLY, PREFERENCE};
 use gpui_kit::component::dialog::Dialog;
+use revo_view_logic::featured::{Featured, ONLY, PREFERENCE};
 use widgets::Tone;
 
 /// The star button's anchor; tests reach it there (`clickAnchor`).

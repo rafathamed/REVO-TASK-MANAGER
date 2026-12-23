@@ -626,8 +626,7 @@ mod tests {
             br#"{"revoConfig": 1, "settings": null, "preferences": {}}"#.as_slice(),
             br#"{"revoConfig": 1, "appVersion": 123, "settings": {}, "preferences": {}}"#
                 .as_slice(),
-            br#"{"revoConfig": 1, "exportedAt": [], "settings": {}, "preferences": {}}"#
-                .as_slice(),
+            br#"{"revoConfig": 1, "exportedAt": [], "settings": {}, "preferences": {}}"#.as_slice(),
         ] {
             assert_eq!(
                 parse(bad).unwrap_err(),

@@ -7,9 +7,9 @@ use crate::settings::{
     UpdateRoute,
 };
 use crate::updater::UpdatePhase;
+use gpui_kit::component::dialog::Dialog;
 use revo_service::ServiceState;
 use revo_service::taskmgr::TaskmgrState;
-use gpui_kit::component::dialog::Dialog;
 use widgets::{ButtonExt, ToastKind, Tone};
 
 impl Desktop {

@@ -191,9 +191,7 @@ impl ServiceIssue {
             Self::Incompatible => "incompatible protocol".into(),
             Self::ForeignService => revo_core::diagnostics::code(FOREIGN_SERVICE).into(),
             Self::TaskManagerActive => revo_core::diagnostics::code(TASK_MANAGER_ACTIVE).into(),
-            Self::TaskManagerConflict => {
-                revo_core::diagnostics::code(TASK_MANAGER_CONFLICT).into()
-            }
+            Self::TaskManagerConflict => revo_core::diagnostics::code(TASK_MANAGER_CONFLICT).into(),
             Self::TaskManagerFollow => revo_core::diagnostics::code(TASK_MANAGER_FOLLOW).into(),
             Self::AdminOutdated => revo_core::diagnostics::code(ADMIN_OUTDATED).into(),
             Self::DamagedOwner => revo_core::diagnostics::code(DAMAGED).into(),

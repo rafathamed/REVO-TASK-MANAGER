@@ -424,8 +424,7 @@ mod native {
         let process = match open() {
             // Another account's processes grant an administrator nothing by DACL.
             Err(e)
-                if e.code() == E_ACCESSDENIED
-                    && revo_core::privilege::enable_debug_privilege() =>
+                if e.code() == E_ACCESSDENIED && revo_core::privilege::enable_debug_privilege() =>
             {
                 open()
             }

@@ -27,9 +27,8 @@ use std::ops::Range;
 /// REVO draw them: `REVO_TABLE_ROWS=component`, to compare the two.
 fn component_rows() -> bool {
     static FORCED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *FORCED.get_or_init(|| {
-        std::env::var_os("REVO_TABLE_ROWS").is_some_and(|rows| rows == "component")
-    })
+    *FORCED
+        .get_or_init(|| std::env::var_os("REVO_TABLE_ROWS").is_some_and(|rows| rows == "component"))
 }
 
 impl NativeTable {

@@ -5,9 +5,9 @@ mod native;
 mod policy;
 mod state;
 
-use revo_core::diagnostics::memory::{self, Estimate};
 use gpui_windows::memory_stats::{self, DeviceEvent};
 use policy::{Batch, MINUTE, Periodic, Policy, Reading};
+use revo_core::diagnostics::memory::{self, Estimate};
 pub(crate) use state::{follow, message, monitors, page, window};
 use std::{
     sync::{

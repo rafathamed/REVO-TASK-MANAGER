@@ -9,11 +9,11 @@ mod files;
 #[path = "history/sim.rs"]
 mod sim;
 
+use files::{copy_dir, print_dir_breakdown, read_trace_file, tear};
 use revo_core::{
     Collector, MetaStore, Snapshot,
     history::{self, FRAME_MS, HistoryRecorder, RecordGroups, Recording},
 };
-use files::{copy_dir, print_dir_breakdown, read_trace_file, tear};
 use sim::{bench_battery, enrich_desktop_sim};
 use std::{
     alloc::{GlobalAlloc, Layout, System},

@@ -35,10 +35,7 @@ pub(super) fn point(ts: i64, value: u64) -> WatchPoint {
 }
 
 pub(super) fn path(tag: &str) -> std::path::PathBuf {
-    std::env::temp_dir().join(format!(
-        "revo-watch-store-{}-{tag}.bin",
-        std::process::id()
-    ))
+    std::env::temp_dir().join(format!("revo-watch-store-{}-{tag}.bin", std::process::id()))
 }
 
 pub(super) fn splitmix64(state: &mut u64) -> u64 {

@@ -1050,12 +1050,7 @@ mod tests {
         ] {
             assert!(super::essential_image(name), "{name}");
         }
-        for name in [
-            "explorer.exe",
-            "revo.exe",
-            "revo-service.txt",
-            "notdwm.exe",
-        ] {
+        for name in ["explorer.exe", "revo.exe", "revo-service.txt", "notdwm.exe"] {
             assert!(!super::essential_image(name), "{name}");
         }
         use windows::Win32::System::Threading::GetCurrentProcess;

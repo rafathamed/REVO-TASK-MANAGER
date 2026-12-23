@@ -21,13 +21,13 @@ pub(in crate::frontend) mod touch;
 use header::{HeaderDrag, HeaderPayload};
 mod widths;
 use super::units::ByteUnit;
-use revo_view_logic::name_marks;
 use gpui_kit::base::ElementExt;
 use gpui_kit::component::{
     ActiveTheme, Disableable, Sizable,
     menu::PopupMenu,
     table::{Column, ColumnFixed, ColumnSort, DataTable, TableDelegate, TableEvent, TableState},
 };
+use revo_view_logic::name_marks;
 use std::collections::BTreeMap;
 mod delegate;
 mod display;

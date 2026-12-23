@@ -60,10 +60,7 @@ mod tests {
             assert_eq!(guid(identifier, Path::new(path)), expected);
         }
         assert_eq!(
-            guid(
-                identifier,
-                Path::new(r"\\?\UNC\SERVER\share\REVO\revo.exe")
-            ),
+            guid(identifier, Path::new(r"\\?\UNC\SERVER\share\REVO\revo.exe")),
             guid(identifier, Path::new(r"\\server\share\revo\revo.exe"))
         );
     }
@@ -76,7 +73,10 @@ mod tests {
             release,
             guid("com.rafathamed.revo.taskmanager.devbuild.worktree", path)
         );
-        assert_ne!(release, guid("com.rafathamed.revo.taskmanager.test.tray", path));
+        assert_ne!(
+            release,
+            guid("com.rafathamed.revo.taskmanager.test.tray", path)
+        );
         assert_ne!(
             release,
             guid(

@@ -169,9 +169,7 @@ impl DriverError {
             Self::UnsafeDriverPath { .. } => {
                 revo_core::diagnostics::code(UNSAFE_DRIVER_PATH).into()
             }
-            Self::WritableDriverStore => {
-                revo_core::diagnostics::code(WRITABLE_DRIVER_STORE).into()
-            }
+            Self::WritableDriverStore => revo_core::diagnostics::code(WRITABLE_DRIVER_STORE).into(),
             Self::UnsafeSetupPath => revo_core::diagnostics::code(UNSAFE_SETUP_PATH).into(),
             Self::LegacyLayout => revo_core::diagnostics::code(LEGACY_LAYOUT).into(),
             Self::DeviceDisabled => revo_core::diagnostics::code(DEVICE_DISABLED).into(),

@@ -1,14 +1,14 @@
 //! Hardware that REVO does not decode yet: what the pages say of it in
 //! place, and the way to its support report (`dialogs::support_report`).
 use super::*;
+use layout::anchor_probe;
+use pages::section_rail::SectionCard;
 use revo_core::hardware::DiskStats;
 use revo_core::hardware::disk_details::DiskDetails;
 use revo_core::hardware::{
     SmuSampleState, SupportGap, UnsupportedCpu, UnsupportedSmuTable, disk_gap, support_gaps,
 };
 use revo_view_logic::hardware_report::{self, Report};
-use layout::anchor_probe;
-use pages::section_rail::SectionCard;
 use widgets::Tone;
 
 /// What is missing for `gap`, in the interface's language.

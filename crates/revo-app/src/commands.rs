@@ -1475,7 +1475,10 @@ pub fn open_repository(shell: &dyn ShellPort, repository: &str) -> Result<(), St
 }
 
 pub fn open_download_page(shell: &dyn ShellPort) -> Result<(), String> {
-    shell.open_url(&format!("{}/releases/latest", homepage().trim_end_matches('/')))
+    shell.open_url(&format!(
+        "{}/releases/latest",
+        homepage().trim_end_matches('/')
+    ))
 }
 
 pub fn open_project_page(
@@ -2021,43 +2024,85 @@ mod tests {
     fn the_download_page_follows_the_interface_language() {
         // The website keeps Simplified Chinese at its root.
         assert_eq!(
-            website_page("https://github.com/rafathamed/REVO-TASK-MANAGER", Locale::ZhCn, "/download/"),
+            website_page(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER",
+                Locale::ZhCn,
+                "/download/"
+            ),
             "https://github.com/rafathamed/REVO-TASK-MANAGER/download/"
         );
         assert_eq!(
-            website_page("https://github.com/rafathamed/REVO-TASK-MANAGER/", Locale::ZhTw, "/download/"),
+            website_page(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER/",
+                Locale::ZhTw,
+                "/download/"
+            ),
             "https://github.com/rafathamed/REVO-TASK-MANAGER/zh-TW/download/"
         );
         // The website has no Hebrew pages: Hebrew opens the English ones.
         assert_eq!(
-            website_page("https://github.com/rafathamed/REVO-TASK-MANAGER", Locale::HeIl, "/download/"),
-            website_page("https://github.com/rafathamed/REVO-TASK-MANAGER", Locale::EnUs, "/download/")
+            website_page(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER",
+                Locale::HeIl,
+                "/download/"
+            ),
+            website_page(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER",
+                Locale::EnUs,
+                "/download/"
+            )
         );
         // Every language the website offers has its own address.
         let pages = Locale::ALL
             .iter()
             .filter(|locale| !matches!(locale, Locale::PtBr | Locale::HeIl | Locale::ArSa))
-            .map(|locale| website_page("https://github.com/rafathamed/REVO-TASK-MANAGER", *locale, "/download/"))
+            .map(|locale| {
+                website_page(
+                    "https://github.com/rafathamed/REVO-TASK-MANAGER",
+                    *locale,
+                    "/download/",
+                )
+            })
             .collect::<std::collections::HashSet<_>>();
         assert_eq!(pages.len(), Locale::ALL.len() - 3);
         assert_eq!(
-            website_page("https://github.com/rafathamed/REVO-TASK-MANAGER", Locale::KoKr, "/download/"),
+            website_page(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER",
+                Locale::KoKr,
+                "/download/"
+            ),
             "https://github.com/rafathamed/REVO-TASK-MANAGER/ko/download/"
         );
         assert_eq!(
-            website_page("https://github.com/rafathamed/REVO-TASK-MANAGER", Locale::TrTr, "/download/"),
+            website_page(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER",
+                Locale::TrTr,
+                "/download/"
+            ),
             "https://github.com/rafathamed/REVO-TASK-MANAGER/tr/download/"
         );
         assert_eq!(
-            website_page("https://github.com/rafathamed/REVO-TASK-MANAGER", Locale::UkUa, "/download/"),
+            website_page(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER",
+                Locale::UkUa,
+                "/download/"
+            ),
             "https://github.com/rafathamed/REVO-TASK-MANAGER/uk/download/"
         );
         assert_eq!(
-            website_page("https://github.com/rafathamed/REVO-TASK-MANAGER/", Locale::ZhCn, "/"),
+            website_page(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER/",
+                Locale::ZhCn,
+                "/"
+            ),
             "https://github.com/rafathamed/REVO-TASK-MANAGER/"
         );
         assert_eq!(
-            website_page("https://github.com/rafathamed/REVO-TASK-MANAGER", Locale::EnUs, "/"),
+            website_page(
+                "https://github.com/rafathamed/REVO-TASK-MANAGER",
+                Locale::EnUs,
+                "/"
+            ),
             "https://github.com/rafathamed/REVO-TASK-MANAGER/en/"
         );
     }
@@ -2081,12 +2126,30 @@ mod tests {
     fn project_links_open_only_known_destinations() {
         let repo = "https://github.com/example/revo";
         let page = |locale, name| project_page("unused", repo, locale, name);
-        assert_eq!(page(Locale::EnUs, "changelog").as_deref(), Some("https://github.com/example/revo/releases"));
-        assert_eq!(page(Locale::ZhCn, "download").as_deref(), Some("https://github.com/example/revo/releases/latest"));
-        assert_eq!(page(Locale::EnUs, "guide").as_deref(), Some("https://github.com/example/revo/tree/main/docs"));
-        assert_eq!(page(Locale::EnUs, "aiAccess").as_deref(), Some("https://github.com/example/revo/tree/main/docs/guide/settings"));
-        assert_eq!(page(Locale::EnUs, "discussions").as_deref(), Some("https://github.com/example/revo/discussions"));
-        assert_eq!(page(Locale::EnUs, "discord").as_deref(), Some("https://github.com/example/revo/discussions"));
+        assert_eq!(
+            page(Locale::EnUs, "changelog").as_deref(),
+            Some("https://github.com/example/revo/releases")
+        );
+        assert_eq!(
+            page(Locale::ZhCn, "download").as_deref(),
+            Some("https://github.com/example/revo/releases/latest")
+        );
+        assert_eq!(
+            page(Locale::EnUs, "guide").as_deref(),
+            Some("https://github.com/example/revo/tree/main/docs")
+        );
+        assert_eq!(
+            page(Locale::EnUs, "aiAccess").as_deref(),
+            Some("https://github.com/example/revo/tree/main/docs/guide/settings")
+        );
+        assert_eq!(
+            page(Locale::EnUs, "discussions").as_deref(),
+            Some("https://github.com/example/revo/discussions")
+        );
+        assert_eq!(
+            page(Locale::EnUs, "discord").as_deref(),
+            Some("https://github.com/example/revo/discussions")
+        );
         assert_eq!(page(Locale::EnUs, "unknown"), None);
     }
 

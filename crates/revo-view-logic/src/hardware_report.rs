@@ -4,12 +4,12 @@
 //! taken over from a snapshot as a whole, so nothing private slips in.
 
 use crate::report_text::one_line;
+use base64::Engine;
 use revo_core::hardware::disk_details::DiskDetails;
 use revo_core::hardware::{
     BoardIdentity, CpuSensors, Hardware, SmuSampleState, SmuTableFrame, SmuTableSample, SupportGap,
     disk_gap,
 };
-use base64::Engine;
 use serde_json::{Map, Value, json};
 
 /// What the form's titles start with (`.github/ISSUE_TEMPLATE/hardware_support.yml`):

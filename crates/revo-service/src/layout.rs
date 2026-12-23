@@ -302,8 +302,8 @@ pub(crate) mod test_files {
     pub(crate) struct Scratch(pub(crate) PathBuf);
     impl Scratch {
         pub(crate) fn new() -> Self {
-            let dir = std::env::temp_dir()
-                .join(format!("revo-layout-{}", crate::taskmgr::id().unwrap()));
+            let dir =
+                std::env::temp_dir().join(format!("revo-layout-{}", crate::taskmgr::id().unwrap()));
             fs::create_dir(&dir).unwrap();
             Self(dir)
         }

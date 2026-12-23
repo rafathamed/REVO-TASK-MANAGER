@@ -25,9 +25,9 @@ mod transition;
 use crate::frontend::held::Heard;
 use crate::frontend::motion;
 // Not exported with the configuration (`transfer`): it names the programs run.
+use readings::Reading;
 use revo_app::settings::transfer::HISTORY_KINDS;
 use revo_core::watch::WatchState;
-use readings::Reading;
 use series::{FRAME, HOUR, MINUTE, Points, SECOND};
 pub(in crate::frontend) use state::{HistoryState, Source};
 use state::{Range, TableMode, Trends};

@@ -339,8 +339,7 @@ mod tests {
 
     #[test]
     fn remove_data_dirs_deletes_existing_folders_and_skips_missing() {
-        let root =
-            std::env::temp_dir().join(format!("revo-portable-clean-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("revo-portable-clean-{}", std::process::id()));
         let first = root.join("roaming");
         let second = root.join("local");
         let missing = root.join("missing");

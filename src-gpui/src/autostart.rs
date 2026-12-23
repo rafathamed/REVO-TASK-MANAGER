@@ -291,10 +291,7 @@ mod tests {
             long.as_str(),
         ] {
             write(HKEY_CURRENT_USER, key, "REVO", value).unwrap();
-            assert_eq!(
-                read(HKEY_CURRENT_USER, key, "REVO").as_deref(),
-                Some(value)
-            );
+            assert_eq!(read(HKEY_CURRENT_USER, key, "REVO").as_deref(), Some(value));
         }
         assert_eq!(read(HKEY_CURRENT_USER, key, "Missing"), None);
         drop(scratch);

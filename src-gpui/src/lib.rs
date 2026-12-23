@@ -50,9 +50,9 @@ mod window_state;
 
 include!(concat!(env!("OUT_DIR"), "/taskmgr-assets.rs"));
 
+use native_runtime::{Channel, Host, HostEvent};
 use revo_core::{Collector, MetaStore, SignatureStore, Snapshot, services::ServiceCatalog};
 use revo_service::RuleRunner;
-use native_runtime::{Channel, Host, HostEvent};
 use sampler::{Control, Sampler};
 use settings::SettingsStore;
 use startup_timeline::Step;

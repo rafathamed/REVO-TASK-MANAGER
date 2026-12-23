@@ -5,9 +5,9 @@ use super::Modal;
 use crate::frontend::layout::anchor_probe;
 use crate::frontend::pages::section_rail::SectionCard;
 use crate::portable_cleanup::{PortableCleanupReport, format_leftover_paths};
+use gpui_kit::component::dialog::Dialog;
 use revo_service::ServiceState;
 use revo_service::taskmgr::TaskmgrState;
-use gpui_kit::component::dialog::Dialog;
 use widgets::{ButtonExt, Tone};
 
 /// Status of an individual system integration item in the cleanup checklist.

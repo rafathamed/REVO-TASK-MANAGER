@@ -5,8 +5,8 @@
 //! Font size scales text from a 13 px baseline; spacing and controls keep their pixels.
 //! The families the user chose take the place of the theme's (`theme::choose_font`).
 use super::{prefs::Prefs, theme};
-use revo_view_logic::fonts::{self, FontRole};
 use gpui_kit::{App, Window};
+use revo_view_logic::fonts::{self, FontRole};
 use serde_json::Value;
 use std::ops::RangeInclusive;
 

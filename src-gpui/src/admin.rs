@@ -22,10 +22,7 @@ pub fn route(id: &str, args: &[String]) -> bool {
         let _ = FAILURE.set(AdminError::Fallback);
         return false;
     }
-    if args
-        .iter()
-        .any(|a| a == revo_service::admin::STANDARD_ONCE)
-    {
+    if args.iter().any(|a| a == revo_service::admin::STANDARD_ONCE) {
         return false;
     }
     if revo_core::privilege::is_elevated()
@@ -50,8 +47,7 @@ pub fn route(id: &str, args: &[String]) -> bool {
 #[allow(dead_code)]
 pub fn follow_layout_once(id: &str) {
     static CHECKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-    if !revo_service::admin::supported()
-        || CHECKED.swap(true, std::sync::atomic::Ordering::Relaxed)
+    if !revo_service::admin::supported() || CHECKED.swap(true, std::sync::atomic::Ordering::Relaxed)
     {
         return;
     }

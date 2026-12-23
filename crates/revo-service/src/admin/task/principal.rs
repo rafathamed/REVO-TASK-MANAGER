@@ -103,7 +103,10 @@ mod tests {
         assert_eq!(std::env::var("REVO_VM_TEST").as_deref(), Ok("1"));
         let scheduler = super::super::Scheduler::new().unwrap();
         let sid = security::current_sid().unwrap();
-        let id = format!("com.rafathamed.revo.taskmanager.test.sid-{}", std::process::id());
+        let id = format!(
+            "com.rafathamed.revo.taskmanager.test.sid-{}",
+            std::process::id()
+        );
         let image = std::env::current_exe().unwrap();
         assert!(!scheduler.exists(&id, &sid).unwrap());
         scheduler.register(&id, &sid, &image).unwrap();

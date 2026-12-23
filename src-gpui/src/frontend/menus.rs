@@ -2495,8 +2495,8 @@ mod tests {
         same_item_sequence, submenu_key, submenu_origin, submenu_origin_in, tidy, window_submenu,
         window_target,
     };
-    use revo_core::app_windows::{ProcessWindow, WindowState};
     use gpui_kit::{point, px, size};
+    use revo_core::app_windows::{ProcessWindow, WindowState};
 
     fn item(label: &str) -> MenuItem {
         MenuItem::new(label, FrontendAction::CloseOverlay)

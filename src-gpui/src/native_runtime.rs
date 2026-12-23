@@ -475,7 +475,9 @@ mod tests {
         assert_eq!(
             test.directory_in("APPDATA", lookup(Some(r"D:\work\target\test-profiles")))
                 .unwrap(),
-            PathBuf::from(r"D:\work\target\test-profiles\APPDATA\com.rafathamed.revo.taskmanager.test.shots")
+            PathBuf::from(
+                r"D:\work\target\test-profiles\APPDATA\com.rafathamed.revo.taskmanager.test.shots"
+            )
         );
         assert_eq!(
             real.directory_in("APPDATA", lookup(Some(r"D:\work\target\test-profiles")))
@@ -485,7 +487,9 @@ mod tests {
         for root in [None, Some("")] {
             assert_eq!(
                 test.directory_in("APPDATA", lookup(root)).unwrap(),
-                PathBuf::from(r"C:\Users\a\AppData\Roaming\com.rafathamed.revo.taskmanager.test.shots")
+                PathBuf::from(
+                    r"C:\Users\a\AppData\Roaming\com.rafathamed.revo.taskmanager.test.shots"
+                )
             );
         }
         assert!(test.directory_in("LOCALAPPDATA", lookup(None)).is_err());

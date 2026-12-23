@@ -25,9 +25,7 @@ impl Desktop {
         let opening = modal.id;
         let request = Request {
             pid: modal.args["pid"].as_u64().unwrap_or(0) as u32,
-            create_time: revo_core::ProcessBirthMs(
-                modal.args["createTime"].as_i64().unwrap_or(-1),
-            ),
+            create_time: revo_core::ProcessBirthMs(modal.args["createTime"].as_i64().unwrap_or(-1)),
             kind,
         };
         if self.awaits(&Answer::Inspector) {

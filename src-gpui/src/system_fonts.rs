@@ -77,10 +77,7 @@ fn system_collection(fresh: bool) -> Option<IDWriteFontCollection1> {
     match read() {
         Ok(collection) => collection,
         Err(error) => {
-            revo_core::diagnostics::warn(
-                "font families",
-                format!("code={:#010x}", error.code().0),
-            );
+            revo_core::diagnostics::warn("font families", format!("code={:#010x}", error.code().0));
             None
         }
     }

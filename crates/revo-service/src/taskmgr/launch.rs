@@ -628,8 +628,7 @@ mod tests {
     /// has just seen written; the start waits until the file is let go.
     #[test]
     fn a_start_waits_for_a_program_held_open_for_writing() {
-        let dir =
-            std::env::temp_dir().join(format!("revo-busy-{}", crate::taskmgr::id().unwrap()));
+        let dir = std::env::temp_dir().join(format!("revo-busy-{}", crate::taskmgr::id().unwrap()));
         std::fs::create_dir_all(&dir).unwrap();
         let exe = dir.join("busy.exe");
         std::fs::copy(std::env::current_exe().unwrap(), &exe).unwrap();

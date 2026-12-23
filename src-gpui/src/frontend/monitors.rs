@@ -9,9 +9,9 @@ use super::*;
 use crate::settings::{
     DeskLayout, DeskStyle, DesktopMonitor, Metric, Reading, TaskbarStyle, ValueFormat, taskbar_name,
 };
+use desk::{Curve, Drawn};
 use revo_view_logic::units::ByteUnit;
 use revo_view_logic::value_format::PRESETS;
-use desk::{Curve, Drawn};
 use std::collections::BTreeSet;
 
 mod desk;

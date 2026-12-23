@@ -59,10 +59,10 @@ use super::taskbar_draw::{
 // The drawing has a `Target` of its own: what it draws into.
 use super::tray_anchor::Edge;
 use crate::settings::{TaskbarOffsets, TaskbarPlace, ValueFormat};
-use revo_view_logic::reading_card::Device;
-use revo_view_logic::taskbar_layout::Target;
 use classic::ClassicSpace;
 use flags::ShellFlags;
+use revo_view_logic::reading_card::Device;
+use revo_view_logic::taskbar_layout::Target;
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex};

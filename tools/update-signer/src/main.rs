@@ -11,8 +11,8 @@
 //!   revo-update-signer pq-public <secret key file>
 //!       Prints the public key and key id of a secret key file.
 use anyhow::{Context, Result};
-use revo_update_signature::{Artifact, SecretKey};
 use base64::{Engine, engine::general_purpose::STANDARD};
+use revo_update_signature::{Artifact, SecretKey};
 use std::{fs, io::Cursor, path::Path};
 
 fn signed(data: &[u8], key: &minisign::SecretKey, version: &str) -> Result<String> {

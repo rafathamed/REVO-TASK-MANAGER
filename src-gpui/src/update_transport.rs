@@ -1,8 +1,8 @@
 //! Signed update transport: the manifest, the download and the check of its
 //! signatures. Application lifecycle and installation stay in updater.rs.
 use crate::update_signature::{Signatures, TrustedKeys, verify_update};
-use revo_update_signature::{Arch, Artifact};
 use futures_util::{Stream, StreamExt};
+use revo_update_signature::{Arch, Artifact};
 use serde_json::Value;
 use std::{fmt, time::Duration};
 use url::Url;
@@ -393,7 +393,6 @@ mod tests {
     }
 }
 
-
 #[cfg(test)]
 mod revo_network_policy_tests {
     use super::is_github_host;
@@ -408,7 +407,12 @@ mod revo_network_policy_tests {
         ] {
             assert!(is_github_host(host), "{host}");
         }
-        for host in ["example.com", "gh-proxy.com", "argustask.com", "evilgithub.com"] {
+        for host in [
+            "example.com",
+            "gh-proxy.com",
+            "argustask.com",
+            "evilgithub.com",
+        ] {
             assert!(!is_github_host(host), "{host}");
         }
     }

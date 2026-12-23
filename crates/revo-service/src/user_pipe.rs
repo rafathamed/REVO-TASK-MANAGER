@@ -370,7 +370,9 @@ mod tests {
     #[test]
     fn the_name_tells_session_and_user_apart() {
         let name = name("com.rafathamed.revo.taskmanager.test").unwrap();
-        assert!(name.starts_with(r"\\.\pipe\REVO.Automation.com.rafathamed.revo.taskmanager.test."));
+        assert!(
+            name.starts_with(r"\\.\pipe\REVO.Automation.com.rafathamed.revo.taskmanager.test.")
+        );
         assert!(name.ends_with(&security::current_sid().unwrap()));
     }
 }

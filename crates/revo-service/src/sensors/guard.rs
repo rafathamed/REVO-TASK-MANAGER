@@ -248,10 +248,7 @@ impl Guard {
     fn admit(&mut self, probe: Probe, now: Instant) -> Admission {
         self.settle(now);
         if self.skipped.contains(&probe) {
-            revo_core::diagnostics::warn(
-                "sensor probe skipped",
-                format!("probe={}", probe.name()),
-            );
+            revo_core::diagnostics::warn("sensor probe skipped", format!("probe={}", probe.name()));
             return Admission::Skip;
         }
         match self.phase(probe) {

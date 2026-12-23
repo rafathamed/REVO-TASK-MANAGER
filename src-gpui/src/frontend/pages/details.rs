@@ -2,9 +2,9 @@
 use super::*;
 use crate::frontend::charts::{bit_rate, byte_rate};
 use crate::frontend::units::{ByteUnit, ByteUnitExt, GIGA, link_speed};
-use revo_core::ExtraCounters;
 use gpui_kit::base::ElementExt;
 use gpui_kit::base::SelectableText;
+use revo_core::ExtraCounters;
 use sheet::{Fact, Look};
 use std::hash::{Hash, Hasher};
 

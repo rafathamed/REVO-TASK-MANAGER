@@ -10,9 +10,9 @@ mod vitals;
 pub(in crate::frontend) mod watch;
 use super::*;
 pub(super) use about::UpdateCheck;
-use revo_view_logic::fonts::FontRole;
 pub(super) use details::{cpu_time, date_time};
 use gpui_kit::component::ActiveTheme;
+use revo_view_logic::fonts::FontRole;
 pub(super) use settings::AdapterListing;
 impl Desktop {
     pub(in crate::frontend) fn page_content(

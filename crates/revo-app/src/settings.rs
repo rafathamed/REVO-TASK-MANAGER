@@ -18,12 +18,12 @@ pub mod transfer;
 use std::path::PathBuf;
 use std::time::Duration;
 
-use revo_core::history::{HistoryDetail, HistoryLimit, HistoryOptions, RecordGroups, Recording};
-use revo_core::i18n::Locale;
-use revo_core::rules::ProcessRule;
 pub use closing::ShownMonitors;
 pub use graphics::{GraphicsAdapter, SelectedAdapter, adapter_ordinals};
 pub use monitors::{DesktopMonitorPatch, TaskbarMonitorPatch, ThresholdsPatch};
+use revo_core::history::{HistoryDetail, HistoryLimit, HistoryOptions, RecordGroups, Recording};
+use revo_core::i18n::Locale;
+use revo_core::rules::ProcessRule;
 use serde::{Deserialize, Serialize};
 #[cfg(test)]
 use store::saved;

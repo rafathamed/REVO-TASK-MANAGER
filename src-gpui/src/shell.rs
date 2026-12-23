@@ -35,7 +35,6 @@ use crate::{
 };
 
 use crate::tray_anchor;
-pub(crate) use revo_view_logic::taskbar_layout::Target as TaskbarTarget;
 pub use foreground::{
     dismiss_on_foreground, follow_visibility, hide_main, open_url, resync_visibility, show_main,
     started_hidden, toggle_main, window_state,
@@ -44,6 +43,7 @@ pub(crate) use foreground::{ignored_pointer, ignores_pointer, show_task_manager}
 pub(crate) use gdi_icon::{TaskbarGroup, TaskbarLook, clear_preview_painter};
 pub use gdi_icon::{taskbar_color, taskbar_preview};
 pub use main_wndproc::{mark_right_press, right_press, sample_anchor, tray_hover};
+pub(crate) use revo_view_logic::taskbar_layout::Target as TaskbarTarget;
 pub(crate) use taskbar::{Adjust as TaskbarAdjust, Adjusted as TaskbarAdjusted};
 pub(crate) use taskbar_draw::default_family as taskbar_default_family;
 pub(crate) use taskbar_draw::text_image;
@@ -270,7 +270,8 @@ fn isolated_test() -> bool {
     let args: Vec<_> = std::env::args().collect();
     args.iter().any(|arg| arg == "--test")
         && args.windows(2).any(|pair| {
-            pair[0] == "--identifier" && pair[1].starts_with("com.rafathamed.revo.taskmanager.test.")
+            pair[0] == "--identifier"
+                && pair[1].starts_with("com.rafathamed.revo.taskmanager.test.")
         })
 }
 
@@ -289,12 +290,7 @@ fn detect_mica() -> bool {
     // Keep the composition renderer unchanged to exercise the real solid fallback.
     let test_build = if cfg!(debug_assertions) {
         isolated_test()
-            .then(|| {
-                std::env::var("REVO_TEST_BACKDROP_BUILD")
-                    .ok()?
-                    .parse()
-                    .ok()
-            })
+            .then(|| std::env::var("REVO_TEST_BACKDROP_BUILD").ok()?.parse().ok())
             .flatten()
     } else {
         None
@@ -429,10 +425,7 @@ pub fn build_tray(app: &Host) -> anyhow::Result<()> {
     };
     let worker =
         tray::Worker::spawn(initial, move |update| native.write(update)).inspect_err(|error| {
-            revo_core::diagnostics::warn(
-                "tray worker creation",
-                revo_core::diagnostics::io(error),
-            )
+            revo_core::diagnostics::warn("tray worker creation", revo_core::diagnostics::io(error))
         })?;
     worker.badge(RUNTIME.update.lock().unwrap().is_some());
     *slot = Some(Arc::new(worker));

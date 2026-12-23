@@ -22,7 +22,6 @@ impl Desktop {
         self.edit_settings(update_settings(change), window, cx);
     }
 
-
     pub(super) fn update_cards(
         &mut self,
         cards: &mut Vec<SectionCard>,
@@ -364,7 +363,6 @@ impl Desktop {
             vec![channel_select],
         ));
         // REVO update checks use GitHub only; mirrors and custom proxies are removed.
-
     }
 
     /// Starts the downloaded installer; a declined prompt is no failure.

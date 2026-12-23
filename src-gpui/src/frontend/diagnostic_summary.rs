@@ -2,10 +2,10 @@
 //! Keep the field allowlist explicit: settings and snapshots contain private data.
 use super::held::Held;
 use super::{Desktop, theme, theme::label, widgets};
+use gpui_kit::{App, Window};
 use revo_app::config::BuildKind;
 use revo_core::hardware::{SensorState, SupportGap};
 use revo_view_logic::report_text::one_line as clean;
-use gpui_kit::{App, Window};
 
 struct ViewState {
     display: Option<(f32, f32)>,

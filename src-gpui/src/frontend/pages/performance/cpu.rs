@@ -2,8 +2,8 @@
 use super::super::super::*;
 use super::{MAIN_MIN, cpu_motion, fmt_cache, ghz, kernel_fade, missing};
 use crate::frontend::plain::{PlainStyled as _, plain, plain_text};
-use revo_view_logic::sensor_gap::SensorGap;
 use charts::{ChartHeight, Line, Look, MetricFormat, Scale};
+use revo_view_logic::sensor_gap::SensorGap;
 
 /// Whether the CPU graphs draw kernel time under the usage curves.
 pub(in crate::frontend) const KERNEL_TIME: &str = "cpuKernelTime";

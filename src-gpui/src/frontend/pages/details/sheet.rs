@@ -379,11 +379,7 @@ impl Desktop {
     }
 
     /// Resource readings of one process, or of an app group's members added up.
-    fn details_resource_facts(
-        &self,
-        members: &[&revo_core::ProcessRow],
-        group: bool,
-    ) -> Vec<Fact> {
+    fn details_resource_facts(&self, members: &[&revo_core::ProcessRow], group: bool) -> Vec<Fact> {
         use columns::ProcessColumn as Col;
         let missing = || label("format.missing");
         // Only measured members count; none measured is no reading at all.

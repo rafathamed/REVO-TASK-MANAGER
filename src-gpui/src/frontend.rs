@@ -63,11 +63,6 @@ mod welcome;
 mod widgets;
 use crate::{Options, native_runtime::Host};
 use answers::Answer;
-use revo_core::tr;
-pub(in crate::frontend) use revo_view_logic::page::Page;
-pub(in crate::frontend) use revo_view_logic::views::{
-    ConnectionView, CpuMode, DevicePage, ProcessView, TreemapMode,
-};
 use gpui_kit::base::Button;
 use gpui_kit::component::{
     ThemeMode, TitleBar,
@@ -77,6 +72,11 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use model::{Row, boolean, number, text, values};
 use prefs::PrefsFileExt as _;
+use revo_core::tr;
+pub(in crate::frontend) use revo_view_logic::page::Page;
+pub(in crate::frontend) use revo_view_logic::views::{
+    ConnectionView, CpuMode, DevicePage, ProcessView, TreemapMode,
+};
 use serde_json::{Value, json};
 use state::CardError;
 use std::{
@@ -776,16 +776,14 @@ impl Desktop {
                         }
                     }
                     for raw in values(&fixture["snapshots"]) {
-                        if let Ok(snap) =
-                            serde_json::from_value::<revo_core::Snapshot>(raw.clone())
+                        if let Ok(snap) = serde_json::from_value::<revo_core::Snapshot>(raw.clone())
                         {
                             this.fixture_raw = Some(raw.clone());
                             this.accept_snapshot(Arc::new(snap), window, cx);
                         }
                     }
                     if let Some(raw) = fixture.get("snapshot")
-                        && let Ok(snap) =
-                            serde_json::from_value::<revo_core::Snapshot>(raw.clone())
+                        && let Ok(snap) = serde_json::from_value::<revo_core::Snapshot>(raw.clone())
                     {
                         this.fixture_raw = Some(raw.clone());
                         this.accept_snapshot(Arc::new(snap), window, cx);

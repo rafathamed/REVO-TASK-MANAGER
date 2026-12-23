@@ -4,8 +4,8 @@
 //! shows where the page leaves room for it beside the column of cards.
 use super::*;
 use crate::frontend::widgets::Tone;
-use revo_view_logic::section_search;
 use gpui_kit::base::ElementExt;
+use revo_view_logic::section_search;
 
 const MIN_RAIL: f32 = 180.;
 const NAV_LEFT: f32 = 14.;

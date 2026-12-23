@@ -308,10 +308,8 @@ fn window_placement_survives_hiding_and_reopening() {
     use crate::window_state;
     use revo_app::preferences::{WindowPlacement, save_window, window};
 
-    let file = std::env::temp_dir().join(format!(
-        "revo-window-placement-{}.json",
-        std::process::id()
-    ));
+    let file =
+        std::env::temp_dir().join(format!("revo-window-placement-{}.json", std::process::id()));
     let rect = [90, 80, 890, 680];
     save_window(
         &file,

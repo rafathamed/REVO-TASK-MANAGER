@@ -777,8 +777,7 @@ mod tests {
 
     #[test]
     fn results_outlive_the_run_until_they_are_forgotten() {
-        let dir =
-            std::env::temp_dir().join(format!("revo-signatures-runs-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("revo-signatures-runs-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let cache = dir.join("signatures.json");

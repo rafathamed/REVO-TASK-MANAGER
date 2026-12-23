@@ -506,8 +506,7 @@ mod tests {
         let file = File::open(&manifest).unwrap();
         assert_eq!(listed(manifest.to_str().unwrap(), &file), Ok(None));
 
-        let dir =
-            std::env::temp_dir().join(format!("revo-verify-unlisted-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("revo-verify-unlisted-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         // A small program without a signature, looked up and not listed.
         let small = dir.join("small.exe");

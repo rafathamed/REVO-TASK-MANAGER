@@ -6,8 +6,8 @@ use super::Modal;
 use crate::app_command::{AppCommand, RequestMeta};
 use crate::frontend::hardware_support::{SupportScope, gap_text};
 use crate::frontend::layout::anchor_probe;
-use revo_core::hardware::{SmuSampleState, SupportGap};
 use gpui_kit::component::dialog::Dialog;
+use revo_core::hardware::{SmuSampleState, SupportGap};
 use widgets::{ButtonExt, Tone};
 
 /// The preview's height: some lines to check, with the buttons still in view.

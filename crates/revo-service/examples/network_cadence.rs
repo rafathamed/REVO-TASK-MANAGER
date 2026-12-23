@@ -60,9 +60,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let mut peer = dual_local
         .then(|| {
-            revo_core::net_process::NetworkTracker::start(&format!(
-                "REVO Network Peer Test {pid}"
-            ))
+            revo_core::net_process::NetworkTracker::start(&format!("REVO Network Peer Test {pid}"))
         })
         .flatten();
     if dual_local {

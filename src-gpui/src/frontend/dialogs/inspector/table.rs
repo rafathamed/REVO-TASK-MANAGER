@@ -1,12 +1,12 @@
 //! Only inspection data adapts here. The same DataTable as the main lists owns
 //! virtual rows, headers, column resizing, keyboard selection and accessibility.
 use super::*;
-use revo_core::inspector::{Entry, Report};
-use revo_view_logic::inspector::cells;
 use gpui_kit::component::{
     Sizable,
     table::{Column, DataTable, TableDelegate, TableState},
 };
+use revo_core::inspector::{Entry, Report};
+use revo_view_logic::inspector::cells;
 
 pub(in crate::frontend) struct InspectionTable {
     kind: Kind,

@@ -20,8 +20,7 @@ fn main() {
         && revo_service::admin::enabled(ID)
         && !args.iter().any(|a| a == revo_service::admin::FALLBACK)
     {
-        if let Err(error) = revo_service::admin::prepare(ID, &args, true).and_then(|p| p.commit())
-        {
+        if let Err(error) = revo_service::admin::prepare(ID, &args, true).and_then(|p| p.commit()) {
             std::fs::write(
                 std::env::temp_dir().join("revo-admin-transport-error.txt"),
                 error.diagnostic().as_bytes(),

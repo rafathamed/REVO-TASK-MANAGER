@@ -25,11 +25,9 @@ impl Desktop {
         // One desktop belongs to this short-lived test process and exits with it.
         static DESKTOP: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
         let raw = *DESKTOP.get_or_init(|| {
-            let name = wide(&format!(
-                "REVOPressure-{}-{}",
-                std::process::id(),
-                unsafe { GetCurrentThreadId() }
-            ));
+            let name = wide(&format!("REVOPressure-{}-{}", std::process::id(), unsafe {
+                GetCurrentThreadId()
+            }));
             unsafe {
                 let current = CreateDesktopW(
                     PCWSTR(name.as_ptr()),

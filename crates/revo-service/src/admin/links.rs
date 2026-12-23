@@ -284,7 +284,8 @@ fn wanted(targets: &Targets, target: &Path, args: &str) -> bool {
     args.is_empty()
         && (same_path(target, source)
             || is_copy(target, targets.id)
-            || (targets.id == "com.rafathamed.revo.taskmanager" && crate::taskmgr::is_interface_copy(target)))
+            || (targets.id == "com.rafathamed.revo.taskmanager"
+                && crate::taskmgr::is_interface_copy(target)))
 }
 /// The path and arguments of a loaded shortcut.
 unsafe fn read_link(link: &IShellLinkW) -> Result<(PathBuf, String)> {
