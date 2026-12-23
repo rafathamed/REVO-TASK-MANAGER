@@ -45,7 +45,7 @@
     "hint": "Yükleme için yönetici izni gerekir. REVO kısa süreliğine kapanır ve yükleme bittiğinde aynı sayfada yeniden açılır.",
     "portable": "Taşınabilir sürüm otomatik olarak güncellenmez. Yeni sürümü sürüm sayfasından indirin.",
     "github": "GitHub'da görüntüle",
-    "website": "Tüm değişiklik günlüğünü web sitesinde görüntüle",
+    "website": "Tüm değişiklik günlüğünü GitHub Releases'te görüntüle",
     "install": "Yeniden başlat ve güncelle",
     "starting": "Başlatılıyor…",
     "download": "İndir",
@@ -62,5 +62,5 @@
     "ready": "Güncelleme indirildi ve imzası doğrulandı. Yenilikleri görmek ve yüklemek için tıklayın.",
     "available": "Taşınabilir sürüm, yeni sürüm sürüm sayfasından indirilerek güncellenir. Yenilikleri görmek için tıklayın."
   },
-  "website": "GitHub Releases'te tüm değişiklik günlüğünü görüntüle"
+  "website": "GitHub Releases'te görüntüle"
 }

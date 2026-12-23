@@ -45,7 +45,7 @@
     "hint": "Für die Installation ist eine Administratorberechtigung erforderlich. REVO wird kurz geschlossen und nach Abschluss der Installation auf derselben Seite erneut geöffnet.",
     "portable": "Die portable Version wird nicht automatisch aktualisiert. Laden Sie die neue Version von der Release-Seite herunter.",
     "github": "Auf GitHub anzeigen",
-    "website": "Alle Änderungen auf der Website anzeigen",
+    "website": "Vollständiges Änderungsprotokoll auf GitHub Releases anzeigen",
     "install": "Neu starten und aktualisieren",
     "starting": "Wird gestartet…",
     "download": "Herunterladen",
@@ -62,5 +62,5 @@
     "ready": "Das Update wurde heruntergeladen und seine Signatur geprüft. Klicken Sie, um die Neuerungen zu sehen und es zu installieren.",
     "available": "Die portable Version wird aktualisiert, indem Sie die neue Version von der Release-Seite herunterladen. Klicken Sie, um die Neuerungen zu sehen."
   },
-  "website": "Alle Änderungen auf GitHub Releases anzeigen"
+  "website": "Auf GitHub Releases anzeigen"
 }

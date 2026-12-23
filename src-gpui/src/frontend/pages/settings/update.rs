@@ -152,7 +152,7 @@ impl Desktop {
             controls.push(
                 self.btn(
                     "update-download",
-                    label("settings.update.download"),
+                    label("updates.website"),
                     Some("ExternalIcon"),
                     Tone::Accent,
                 )
