@@ -1,11 +1,9 @@
-//! `revo.exe --revo-verify-update <manifest> <folder>`: checks a release's
-//! update manifest and the files it names (by the last part of their address,
-//! in `folder`) with the keys built into this program, the way an installed
-//! copy checks them before installing. The release workflow runs it with the
-//! new build and with the builds the update channels offer now
-//! (scripts/update-acceptance.mjs), so a release those copies would refuse is
-//! never published. Here the post-quantum signature is required whenever the
-//! build lists keys, even while the app itself only logs it.
+//! `revo.exe --revo-verify-update <manifest> <folder>`: offline acceptance
+//! check for an update manifest and the files it names (by the last part of
+//! their address, in `folder`). Installer files are checked against the
+//! SHA-256 checksums in the manifest, just as the in-app updater checks the
+//! downloaded bytes. Legacy signed release notes are checked with the keys
+//! embedded in this program, when the manifest includes them.
 //!
 //! Prints a JSON report (`passed`, then `checked` or `error`) and exits with
 //! 0 when every artifact passes, 1 when one does not, 87 on wrong arguments.
