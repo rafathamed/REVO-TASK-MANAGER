@@ -27,7 +27,6 @@ rustup override set stable-x86_64-pc-windows-msvc
 | 命令 | 用途 |
 | --- | --- |
 | `start.bat`、`start.bat dev` | 启动原生 GPUI 开发版，监听 Rust 与资源的变更 |
-| `start-website.bat` | 启动官网开发服务器，实时预览页面、组件、样式与开发版文档 |
 | `start.bat check` | 完整检查：文案、格式、文档、脚本测试、Clippy 与 Rust 测试 |
 | `pnpm verify [文件…]` | 只运行改动涉及的检查，见[按改动运行检查](#按改动运行检查) |
 | `pnpm docs:lint [文件…]` | 检查文档，见[文档规范](docs-style.md#检查工具) |
@@ -126,11 +125,7 @@ set REVO_LOCALE=zh-CN
 | --- | --- |
 | `node scripts/readme-previews.mjs` | 中英文 README 的浅色与深色进程页截图，取自当前发行构建 |
 | `node scripts/readme-features.mjs` | 各语言 README 特性区的浅色与深色操作演示，界面文字取自 `locales/` |
-| `node scripts/supporters.mjs` | 各语言的支持者与致谢卡片，数据取自 `website/src/data/supporters.json` |
-| `node scripts/lang-bar.mjs` | 各语言 README 顶部语言导航的浅色与深色磁贴，文案取自 `scripts/lib/lang-bar.mjs` |
-| `node scripts/site-badge.mjs` | 各语言 README 顶部官网链接的浅色与深色磁贴，文案取自 `scripts/lib/site-badge.mjs` |
 
-操作演示保存在 `docs/images/features/`，语言导航保存在 `docs/images/languages/`，官网链接保存在 `docs/images/website/`。`supporters.mjs`、`lang-bar.mjs` 与 `site-badge.mjs` 同时改写各 README 中对应的区块或链接。
 
 ## 使用指南截图
 
