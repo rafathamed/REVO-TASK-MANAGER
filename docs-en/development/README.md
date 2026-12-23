@@ -27,7 +27,6 @@ The table below lists commands used in daily development, all run from the repos
 | Command | Purpose |
 | --- | --- |
 | `start.bat`, `start.bat dev` | Launch the native GPUI development build and watch Rust and resource changes |
-| `start-website.bat` | Start the website dev server for live preview of pages, components, styles, and dev docs |
 | `start.bat check` | Full check: locales, formatting, docs, script tests, Clippy, and Rust tests |
 | `pnpm verify [files...]` | Run only checks affected by changes; see [Running Checks by Changed Files](#running-checks-by-changed-files) |
 | `pnpm docs:lint [files...]` | Lint documentation; see [Linting Tools](docs-style.md#linting-tools) |
@@ -126,11 +125,7 @@ The following commands generate images used in all language READMEs (root `READM
 | --- | --- |
 | `node scripts/readme-previews.mjs` | Light and dark Processes page screenshots for Chinese and English READMEs from the current release build |
 | `node scripts/readme-features.mjs` | Light and dark animated feature demos for every language README, pulling UI strings from `locales/` |
-| `node scripts/supporters.mjs` | Per-language supporters and acknowledgments cards from `website/src/data/supporters.json` |
-| `node scripts/lang-bar.mjs` | Light and dark language navigation tiles for the top of each language README, with copy from `scripts/lib/lang-bar.mjs` |
-| `node scripts/site-badge.mjs` | Light and dark website badge tiles for the top of each language README, with copy from `scripts/lib/site-badge.mjs` |
 
-Feature demos are saved to `docs/images/features/`, language navigation tiles to `docs/images/languages/`, and website badges to `docs/images/website/`. `supporters.mjs`, `lang-bar.mjs`, and `site-badge.mjs` also rewrite the corresponding blocks or links in each README.
 
 ## User Guide Screenshots
 
