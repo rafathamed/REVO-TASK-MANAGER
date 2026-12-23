@@ -191,11 +191,13 @@ impl Inner {
         None
     }
 
-    /// Ends a check of `generation`, or returns the generation to check again
-    /// for when a check was asked for after a reset (`begin_check`). Under
-    /// the same lock as `reset` and `begin_check`, so a request either
-    /// reaches this check or finds none running and starts one. Either way
-    /// the check is counted as ended (`told`).
+    /// Ends a check of `generation`, or returns the next generation and
+    /// whether its follow-up pass should download. A reset schedules a check
+    /// of the new generation; an explicit download request schedules a
+    /// download pass even when the generation did not change. Under the same
+    /// lock as `reset` and `begin_check`, so a request either reaches this
+    /// check or finds none running and starts one. Either way the check is
+    /// counted as ended (`told`).
     pub(crate) fn end_check(&mut self, generation: u64) -> Option<(u64, bool)> {
         self.ended += 1;
         let download = std::mem::take(&mut self.download_requested);
