@@ -7,7 +7,9 @@ crash-report uploads.
 
 ## Permitted network activity
 
-The installed application is limited to GitHub update checks for this repository:
+The installed application is limited to HTTPS GitHub update checks for this
+repository:
+
 https://github.com/rafathamed/REVO-TASK-MANAGER
 
 When automatic checking is enabled, REVO checks after startup and periodically.
@@ -16,13 +18,15 @@ metadata such as the computer's public IP address, request time, requested
 release resource, and application user-agent. REVO does not upload process
 lists, hardware inventories, settings, history, file paths, or diagnostic logs.
 
-The update check reads a release manifest and signed release notes. It does
-not automatically download or install the release installer. The user must
-open the GitHub release page and choose to download; installation is also
-started by the user.
+The updater reads a release manifest from GitHub. It does not automatically
+download or install a release installer. The user must open the GitHub release
+page and choose to download; installation is also started by the user.
+Signed release notes are displayed only when the REVO-owned public signing key
+has been configured.
 
-Release asset redirects are restricted to HTTPS GitHub-controlled hosts:
-github.com and *.githubusercontent.com.
+Release asset requests and redirects are restricted to HTTPS GitHub-controlled
+hosts: github.com, api.github.com, and *.githubusercontent.com. The updater
+bypasses system proxies.
 
 ## Disabled network activity
 
