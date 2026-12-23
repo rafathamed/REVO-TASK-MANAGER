@@ -13,3 +13,8 @@ node_modules/
 .idea/
 .DS_Store
 Thumbs.db
+
+# REVO update signing material (never commit private keys)
+/revo-update.key
+/revo-update.key.*
+/revo-update.pub
