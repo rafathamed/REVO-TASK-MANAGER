@@ -799,7 +799,7 @@ mod tests {
         );
         assert_eq!(
             page(Locale::ZhCn, "download").as_deref(),
-            Some("https://github.com/rafathamed/REVO-TASK-MANAGER/download/")
+            Some("https://github.com/rafathamed/REVO-TASK-MANAGER/releases/latest")
         );
         // The guide is offered in Chinese and English, as `help` routes it.
         assert_eq!(
