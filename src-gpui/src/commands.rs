@@ -804,7 +804,7 @@ mod tests {
         // The guide is offered in Chinese and English, as `help` routes it.
         assert_eq!(
             page(Locale::ZhCn, "guide").as_deref(),
-            Some("https://github.com/rafathamed/REVO-TASK-MANAGER/docs/guide/")
+            Some("https://github.com/rafathamed/REVO-TASK-MANAGER/tree/main/docs")
         );
         assert_eq!(
             page(Locale::ZhTw, "guide").as_deref(),
