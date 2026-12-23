@@ -7,29 +7,29 @@ import { cleanupTestProfile, panics, testDirectories } from "../lib/owned-test.m
 
 test("owned profile cleanup rejects real identities and path traversal", () => {
   const environment = { APPDATA: resolve("roaming"), LOCALAPPDATA: resolve("local") };
-  for (const id of ["com.rafathamed.revo.taskmanager", "com.rafathamed.revo.taskmanager.test", "..", "com.rafathamed.revo.taskmanager.test.a/../b", "com.rafathamed.revo.taskmanager.test.a\\b"])
+  for (const id of ["dev.revo.taskmanager", "dev.revo.taskmanager.test", "..", "dev.revo.taskmanager.test.a/../b", "dev.revo.taskmanager.test.a\\b"])
     assert.throws(() => testDirectories(id, environment));
-  assert.deepEqual(testDirectories("com.rafathamed.revo.taskmanager.test.run-1", environment).map(dirname), Object.values(environment));
-  assert.throws(() => testDirectories("com.rafathamed.revo.taskmanager.test.run-1", {}));
+  assert.deepEqual(testDirectories("dev.revo.taskmanager.test.run-1", environment).map(dirname), Object.values(environment));
+  assert.throws(() => testDirectories("dev.revo.taskmanager.test.run-1", {}));
 });
 
 test("a test data root holds both folders of the test identity", () => {
   const own = resolve("target", "test-profiles");
   const environment = { APPDATA: resolve("roaming"), LOCALAPPDATA: resolve("local"), REVO_TEST_DATA_ROOT: own };
-  assert.deepEqual(testDirectories("com.rafathamed.revo.taskmanager.test.run-1", environment), [
-    join(own, "APPDATA", "com.rafathamed.revo.taskmanager.test.run-1"),
-    join(own, "LOCALAPPDATA", "com.rafathamed.revo.taskmanager.test.run-1"),
+  assert.deepEqual(testDirectories("dev.revo.taskmanager.test.run-1", environment), [
+    join(own, "APPDATA", "dev.revo.taskmanager.test.run-1"),
+    join(own, "LOCALAPPDATA", "dev.revo.taskmanager.test.run-1"),
   ]);
   // Without the real roots, as in a sandbox that has none.
-  assert.equal(testDirectories("com.rafathamed.revo.taskmanager.test.run-1", { REVO_TEST_DATA_ROOT: own }).length, 2);
-  assert.throws(() => testDirectories("com.rafathamed.revo.taskmanager", environment));
+  assert.equal(testDirectories("dev.revo.taskmanager.test.run-1", { REVO_TEST_DATA_ROOT: own }).length, 2);
+  assert.throws(() => testDirectories("dev.revo.taskmanager", environment));
 });
 
 test("cleanup keeps the diagnostics logs of the removed profile", () => {
   const root = mkdtempSync(join(tmpdir(), "revo-owned-test-"));
   try {
     const environment = { APPDATA: join(root, "roaming"), LOCALAPPDATA: join(root, "local") };
-    const identifier = "com.rafathamed.revo.taskmanager.test.logs-1";
+    const identifier = "dev.revo.taskmanager.test.logs-1";
     const [config, data] = testDirectories(identifier, environment);
     const diagnostics = join(data, "logs", "diagnostics");
     mkdirSync(join(diagnostics, "older"), { recursive: true });

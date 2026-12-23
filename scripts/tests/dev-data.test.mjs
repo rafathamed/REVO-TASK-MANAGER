@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { clear, developmentIdentifier, developmentProfile, launchIdentifier, prepare } from "../dev-data.mjs";
 
-const release = "com.rafathamed.revo.taskmanager";
+const release = "dev.revo.taskmanager";
 
 function environment() {
   const base = mkdtempSync(join(tmpdir(), "revo-dev-data-"));
