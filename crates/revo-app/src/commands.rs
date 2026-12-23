@@ -1795,7 +1795,10 @@ mod tests {
     fn own_watch_start() -> revo_core::watch::WatchAction {
         let name = std::env::current_exe()
             .ok()
-            .and_then(|path| path.file_name().map(|name| name.to_string_lossy().into_owned()))
+            .and_then(|path| {
+                path.file_name()
+                    .map(|name| name.to_string_lossy().into_owned())
+            })
             .unwrap_or_else(|| "test-process".to_owned());
         revo_core::watch::WatchAction::Start {
             pid: std::process::id(),
