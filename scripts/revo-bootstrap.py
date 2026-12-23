@@ -185,11 +185,6 @@ def patch_runtime_network() -> None:
         text = text.replace("use std::time::Duration;\n", "")
         package_path.write_text(text, encoding="utf-8", newline="")
 
-    service_cargo = ROOT / "crates" / "revo-service" / "Cargo.toml"
-    if service_cargo.exists():
-        text = service_cargo.read_text(encoding="utf-8")
-        text = "\n".join(line for line in text.splitlines() if not line.strip().startswith("reqwest ="))
-        service_cargo.write_text(text + "\n", encoding="utf-8", newline="")
 
 def remove_old_surfaces() -> None:
     website = ROOT / "website"
