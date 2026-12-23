@@ -1800,9 +1800,22 @@ mod tests {
                     .map(|name| name.to_string_lossy().into_owned())
             })
             .unwrap_or_else(|| "test-process".to_owned());
+        #[cfg(windows)]
+        let create_time = {
+            use windows::Win32::System::Threading::{GetCurrentProcess, GetProcessTimes};
+            let process = unsafe { GetCurrentProcess() };
+            let (mut created, mut exited, mut kernel, mut user) = Default::default();
+            unsafe { GetProcessTimes(process, &mut created, &mut exited, &mut kernel, &mut user) }
+                .expect("read the test process creation time");
+            let ticks = ((created.dwHighDateTime as u32 as u64) << 32)
+                | u64::from(created.dwLowDateTime as u32);
+            revo_core::NtBirthTicks(ticks as i64).to_birth_ms()
+        };
+        #[cfg(not(windows))]
+        let create_time = ProcessBirthMs::PENDING;
         revo_core::watch::WatchAction::Start {
             pid: std::process::id(),
-            create_time: ProcessBirthMs::PENDING,
+            create_time,
             name,
         }
     }
