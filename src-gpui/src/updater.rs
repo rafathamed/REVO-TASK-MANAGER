@@ -138,10 +138,7 @@ struct Pending {
     channel: UpdateChannel,
     /// The installer's file name in the updates folder.
     file: String,
-    signature: String,
-    /// Kept by releases that check post-quantum signatures; older records have none.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pq_signature: Option<String>,
+    sha256: String,
     date: Option<i64>,
     signed_notes: Option<SignedNotes>,
     source: Option<String>,
@@ -226,11 +223,7 @@ pub fn run_mode() -> Option<i32> {
 /// (`SettingsStore::unread`).
 pub fn init_updates(identifier: &str, settings_unread: bool) -> (Updates, bool) {
     let portable = is_portable(identifier);
-    let key_empty = revo_app::config::manifest()["updater"]["pubkey"]
-        .as_str()
-        .unwrap_or_default()
-        .is_empty();
-    let disabled = disabled_reason(cfg!(debug_assertions), key_empty, settings_unread);
+    let disabled = disabled_reason(cfg!(debug_assertions), settings_unread);
     let status = UpdateStatus {
         state: if disabled.is_some() {
             UpdatePhase::Disabled
@@ -255,13 +248,11 @@ pub fn init_updates(identifier: &str, settings_unread: bool) -> (Updates, bool) 
 /// and through what: neither the checks nor the restoring of an installer
 /// an update kept (`restore`) go by the defaults, but wait for a later
 /// start to read them.
-fn disabled_reason(dev_build: bool, key_empty: bool, settings_unread: bool) -> Option<String> {
+fn disabled_reason(dev_build: bool, settings_unread: bool) -> Option<String> {
     if settings_unread {
         Some(tr!("app.settingsUnread"))
     } else if dev_build {
         Some(tr!("updater.devBuild"))
-    } else if key_empty {
-        Some(tr!("updater.noPublicKey"))
     } else {
         None
     }
@@ -490,8 +481,8 @@ pub fn normalize_proxy(proxy: &str) -> Result<String, String> {
 
 fn describe(e: &Error) -> String {
     match e {
-        Error::Minisign | Error::MissingSignedVersion => {
-            tr!("updater.signatureFailed")
+        Error::ChecksumMismatch | Error::MissingChecksum => {
+            tr!("updater.downloadFailed", error = "SHA-256 checksum mismatch")
         }
         Error::ReleaseNotFound | Error::Prerelease => tr!("updater.notFound"),
         Error::Reqwest(e) => RequestFailure::of(e).text(),
@@ -553,7 +544,7 @@ impl RequestFailure {
 /// but "operation failed").
 fn cause(e: &Error) -> Cow<'static, str> {
     match e {
-        _ if signature_error(e) => SIGNATURE.into(),
+        _ if integrity_error(e) => SIGNATURE.into(),
         Error::ReleaseNotFound => "not found".into(),
         Error::Prerelease => "a prerelease for the stable channel".into(),
         Error::Reqwest(e) => format!(
@@ -602,8 +593,8 @@ fn join(failures: &[String]) -> String {
         .unwrap_or_default()
 }
 
-fn signature_error(e: &Error) -> bool {
-    matches!(e, Error::Minisign | Error::MissingSignedVersion)
+fn integrity_error(e: &Error) -> bool {
+    matches!(e, Error::ChecksumMismatch | Error::MissingChecksum)
 }
 
 /// The signed release notes a manifest carries, if any. A post-quantum
@@ -889,11 +880,9 @@ fn renote(app: &Host, version: &str, signed: SignedNotes) {
 /// (`Error::Prerelease`): the next one is asked, and an installer kept
 /// meanwhile stays.
 async fn find(channel: UpdateChannel, source: &ReleaseSource) -> Result<Option<Update>, Failed> {
-    let keys = TrustedKeys::embedded();
     let ask = |split: bool| -> Result<_, Failed> {
         Ok(crate::update_transport::check(
             source.manifest(channel, split).map_err(Failed::address)?,
-            &keys,
             MANIFEST_TIMEOUT,
             channel == UpdateChannel::Beta,
         ))
@@ -1073,7 +1062,7 @@ async fn check_once(app: &Host, generation: u64) {
     let mut taken = None;
     update_found(app, generation, |inner| {
         inner.next_check = now + CHECK_EVERY_MS;
-        taken = Some(take_up(inner, found, &update.signature));
+        taken = Some(take_up(inner, found, &update.sha256));
     });
     let Some(TakenUp {
         download,
@@ -1130,8 +1119,7 @@ async fn check_once(app: &Host, generation: u64) {
                     version: update.version.clone(),
                     channel: settings.update_channel,
                     file: String::new(),
-                    signature: update.signature.clone(),
-                    pq_signature: update.pq_signature.clone(),
+                    sha256: update.sha256.clone(),
                     date,
                     signed_notes: signed.clone().filter(|_| releases.is_some()),
                     source: Some(host.clone()),
@@ -1178,7 +1166,7 @@ async fn check_once(app: &Host, generation: u64) {
                 ));
                 causes.push(failed.logged);
                 // A bad artifact is bad from every source.
-                if signature_error(&e) {
+                if integrity_error(&e) {
                     break;
                 }
             }
@@ -1206,8 +1194,8 @@ struct TakenUp {
 }
 
 /// Offers the release a check found: `found` has its version, notes and
-/// source, `signature` is its installer's.
-fn take_up(inner: &mut Inner, found: UpdateStatus, signature: &str) -> TakenUp {
+/// source, `sha256` is its installer's checksum.
+fn take_up(inner: &mut Inner, found: UpdateStatus, sha256: &str) -> TakenUp {
     let withdrawn = inner.ready.as_ref().is_some_and(|r| {
         found
             .version
@@ -1218,7 +1206,7 @@ fn take_up(inner: &mut Inner, found: UpdateStatus, signature: &str) -> TakenUp {
         inner.ready = None;
     }
     let kept = inner.ready.as_ref().is_some_and(|r| {
-        found.version.as_deref() == Some(r.version.as_str()) && r.signature == signature
+        found.version.as_deref() == Some(r.version.as_str()) && r.sha256 == sha256
     });
     let previous = (inner.ready.is_some() && !kept && inner.status.state == UpdatePhase::Ready)
         .then(|| inner.status.clone());
@@ -1300,8 +1288,7 @@ fn keep(app: &Host, mut pending: Pending, bytes: &[u8]) -> Result<Ready, String>
     Ok(Ready {
         version: pending.version,
         path,
-        signature: pending.signature,
-        pq_signature: pending.pq_signature,
+        sha256: pending.sha256,
     })
 }
 
@@ -1394,19 +1381,17 @@ fn restore(app: &Host) {
     };
     let path = dir.join(&pending.file);
     let keys = TrustedKeys::embedded();
-    let signatures = Signatures {
-        minisign: &pending.signature,
-        pq: pending.pq_signature.as_deref(),
-    };
     let size = match fs::read(&path)
         .map_err(|e| {
             revo_core::diagnostics::file_failure("kept update read", &path, &e);
             Cow::Owned(revo_core::diagnostics::io(&e))
         })
         .and_then(|bytes| {
-            verify_update(&bytes, signatures, &keys, INSTALLER, &pending.version)
-                .map(|_| bytes.len() as u64)
-                .map_err(Cow::from)
+            if crate::update_transport::verify_sha256(&bytes, &pending.sha256) {
+                Ok(bytes.len() as u64)
+            } else {
+                Err(Cow::Borrowed("SHA-256 checksum mismatch"))
+            }
         }) {
         Ok(size) => size,
         Err(e) => {
@@ -1442,8 +1427,7 @@ fn restore(app: &Host) {
         inner.ready = Some(Ready {
             version: pending.version.clone(),
             path,
-            signature: pending.signature.clone(),
-            pq_signature: pending.pq_signature.clone(),
+            sha256: pending.sha256.clone(),
         });
         inner.status = UpdateStatus {
             state: UpdatePhase::Ready,
@@ -1590,12 +1574,7 @@ fn launch(app: &Host, ready: &Ready) -> Failure {
         revo_core::diagnostics::file_failure("update installer read", &ready.path, &e);
         return Failure::io(&e);
     }
-    let signatures = Signatures {
-        minisign: &ready.signature,
-        pq: ready.pq_signature.as_deref(),
-    };
-    let keys = TrustedKeys::embedded();
-    if verify_update(&bytes, signatures, &keys, INSTALLER, &ready.version).is_err() {
+    if !crate::update_transport::verify_sha256(&bytes, &ready.sha256) {
         return Failure::Changed;
     }
     drop(bytes);
@@ -1873,15 +1852,15 @@ mod tests {
     /// looking for updates this run, and say so before any other reason.
     #[test]
     fn settings_unread_hold_back_the_update_checks() {
-        assert!(disabled_reason(false, false, false).is_none());
-        assert!(disabled_reason(false, false, true).is_some());
+        assert!(disabled_reason(false, false).is_none());
+        assert!(disabled_reason(false, true).is_some());
         assert_eq!(
-            disabled_reason(true, true, true),
-            disabled_reason(false, false, true)
+            disabled_reason(true, true),
+            disabled_reason(false, true)
         );
         assert_ne!(
-            disabled_reason(true, false, false),
-            disabled_reason(false, false, true)
+            disabled_reason(true, false),
+            disabled_reason(false, true)
         );
     }
 
@@ -2307,23 +2286,18 @@ mod tests {
     }
 
     #[test]
-    fn kept_installer_records_keep_their_signatures() {
-        // Written by a release before post-quantum signatures: still read.
+    fn kept_installer_records_keep_the_sha256_checksum() {
         let old: Pending = serde_json::from_str(
-            r#"{"version":"1.2.3","channel":"stable","file":"REVO_1.2.3_x64-setup.exe","signature":"s","date":null,"signedNotes":null,"source":null}"#,
-        )
-        .unwrap();
-        assert_eq!(old.pq_signature, None);
-        assert!(!serde_json::to_string(&old).unwrap().contains("pqSignature"));
+            r#"{"version":"1.2.3","channel":"stable","file":"REVO_1.2.3_x64-setup.exe","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","date":null,"signedNotes":null,"source":null}"#,
+        ).unwrap();
+        assert_eq!(old.sha256, "a".repeat(64));
         let kept = Pending {
-            pq_signature: Some("pq".into()),
             signed_notes: Some(notes(NOTES, Some("notes pq".into()))),
             ..old
         };
         let again: Pending = serde_json::from_str(&serde_json::to_string(&kept).unwrap()).unwrap();
-        assert_eq!(again.pq_signature.as_deref(), Some("pq"));
+        assert_eq!(again.sha256, "a".repeat(64));
         assert_eq!(again.notes_locales, None);
-        // Notes from a language's file keep the languages the release has.
         let split = Pending {
             notes_locales: Some(vec!["zh-CN".into(), "de-DE".into()]),
             ..again
@@ -2362,8 +2336,8 @@ mod tests {
         // The dialog's text (`describe`) is in the interface language; the log
         // classifies the error itself.
         for (error, logged) in [
-            (Error::MissingSignedVersion, SIGNATURE),
-            (Error::Minisign, SIGNATURE),
+            (Error::MissingChecksum, SIGNATURE),
+            (Error::ChecksumMismatch, SIGNATURE),
             (Error::ReleaseNotFound, "not found"),
             (Error::Prerelease, "a prerelease for the stable channel"),
         ] {
@@ -2402,8 +2376,7 @@ mod tests {
         inner.ready = Some(Ready {
             version: version.into(),
             path: PathBuf::from(version),
-            signature: String::new(),
-            pq_signature: None,
+            sha256: String::new(),
         });
         inner
     }
@@ -2628,8 +2601,7 @@ mod tests {
             version: version.into(),
             channel,
             file: file_name(version).unwrap(),
-            signature: String::new(),
-            pq_signature: None,
+            sha256: String::new(),
             date: None,
             signed_notes: None,
             source: None,

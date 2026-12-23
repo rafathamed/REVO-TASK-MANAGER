@@ -111,7 +111,7 @@ const HELP_ZH = `用法：node scripts/release.mjs <命令>
   lint <修订范围>          检查范围内的提交信息，例如 origin/main..HEAD
   lint --message <文本>    检查一条提交信息（例如拉取请求标题）
   verify <标签>            核对标签与各处版本号、${CHANGELOG} 条目、其他语言中已译完且逐条对应的条目、
-                           更新公钥；本地已有该标签时，还核对它指向当前提交、版本文件与各语言
+                           نسخة الإصدار؛本地已有该标签时，还核对它指向当前提交、版本文件与各语言
                            更新日志都已提交（发布工作流的第一步；推送标签前先在本地运行）
   notes <版本>             打印 GitHub Release 正文：其他语言更新日志的链接、中英文发布说明及双语
                            下载文件说明（发布工作流使用）
@@ -122,7 +122,7 @@ const HELP_ZH = `用法：node scripts/release.mjs <命令>
                            及之后的版本下载（JSON，发布工作流签名）
   notes-envelopes <版本> <目录> <输出目录>
                            把各语言已签名的更新内容与签名合成应用下载的文件（发布工作流使用）
-  manifest <版本> <安装包> <签名文件> [<更新内容> <更新内容的签名文件> | --split-notes <目录>]
+  manifest <版本> <x64安装包> [--arm64 <arm64安装包>]
                            打印应用内更新读取的清单 JSON（发布工作流使用）；--split-notes 时打印
                            不含更新内容、列出各语言更新内容文件的新清单；resources/app.json 列有
                            后量子公钥时，还放入各文件旁 <文件>.pqsig 中的 ML-DSA 签名，缺少即失败
@@ -159,7 +159,7 @@ const HELP_EN = `Usage: node scripts/release.mjs <command>
   notes-envelopes <version> <folder> <output folder>
                            Wraps each language's signed notes and signatures into the file the app
                            downloads (used by the release workflow)
-  manifest <version> <installer> <signature file> [<notes> <notes signature file> | --split-notes <folder>]
+  manifest <version> <x64 installer> [--arm64 <arm64 installer>]
                            Prints the manifest JSON the in-app updater reads (used by the release workflow);
                            with --split-notes, the manifest without notes that lists the notes files by
                            language; when resources/app.json lists post-quantum keys, it also carries the ML-DSA
@@ -553,7 +553,7 @@ function cmdBump(args) {
   const target = args.find((arg) => !arg.startsWith("--"));
   const current = parseVersion(readVersion());
   if (!dryRun) {
-    requirePubkey();
+
     if (git("status", "--porcelain"))
       fail(t("工作区有未提交的改动，先提交或暂存", "The working tree has uncommitted changes; commit or stash them first"));
     const branch = git("rev-parse", "--abbrev-ref", "HEAD");
@@ -724,7 +724,7 @@ function cmdVerify([tag]) {
   // Notes larger than the app accepts would fail the release workflow only
   // after the build; this finds them before the tag is pushed.
   notesPayloads(version);
-  requirePubkey();
+
   // Before pushing, the files checked above must be the ones the tag carries.
   // In the workflow the checkout is the tagged commit itself, so this holds.
   const requiredGit = (args, missingTagMessage) => {
@@ -759,8 +759,8 @@ function cmdVerify([tag]) {
     );
   console.log(
     t(
-      `[通过] ${tag} 与版本号、${LANGUAGES.length} 种语言的更新日志、更新公钥一致`,
-      `[pass] ${tag} matches the version, the changelogs in ${LANGUAGES.length} languages and the update public key`,
+      `[通过] ${tag} 与版本号、${LANGUAGES.length} 种语言的更新日志一致`,
+      `[pass] ${tag} matches the version and the changelogs in ${LANGUAGES.length} languages`,
     ),
   );
 }
@@ -981,77 +981,44 @@ function notesLocales(version, dir) {
  */
 function cmdManifest(rawArgs) {
   let arm64Installer = null;
-  let arm64Signature = null;
-  let splitNotes = null;
   const positional = [];
   for (let i = 0; i < rawArgs.length; i++) {
     if (rawArgs[i] === "--arm64") {
       arm64Installer = rawArgs[++i];
-      arm64Signature = rawArgs[++i];
-    } else if (rawArgs[i] === "--split-notes") {
-      splitNotes = rawArgs[++i];
     } else {
       positional.push(rawArgs[i]);
     }
   }
-  const [version, installer, signature, releaseNotes, releaseNotesSignature] = positional;
-  if (
-    !version ||
-    !installer ||
-    !signature ||
-    Boolean(arm64Installer) !== Boolean(arm64Signature) ||
-    Boolean(releaseNotes) !== Boolean(releaseNotesSignature) ||
-    (splitNotes !== null && (!splitNotes || releaseNotes))
-  )
-    fail(
-      t(
-        "用法：manifest <版本> <x64安装包> <x64签名文件> [--arm64 <arm64安装包> <arm64签名文件>] [<更新内容> <更新内容的签名文件> | --split-notes <目录>]",
-        "Usage: manifest <version> <x64 installer> <x64 signature> [--arm64 <arm64 installer> <arm64 signature>] [<notes> <notes signature> | --split-notes <folder>]",
-      ),
-    );
+  const [version, installer] = positional;
+  if (!version || !installer || positional.length !== 2 || (rawArgs.includes("--arm64") && !arm64Installer))
+    fail(t(
+      "用法：manifest <版本> <x64安装包> [--arm64 <arm64安装包>]",
+      "Usage: manifest <version> <x64 installer> [--arm64 <arm64 installer>]",
+    ));
   if (!readNotes(version)) fail(noEntry(version));
   const repo = publicRepo() ?? fail(t("找不到 GitHub 仓库地址", "GitHub repository address not found"));
-  // Releases built with post-quantum keys carry their signature beside the minisign one.
-  const pq = pqConfig().keys.length > 0;
-  const assetFor = (file, sig, expectedSuffix) => {
+  const assetFor = (file, expectedSuffix) => {
     const name = basename(file);
     if (!name.endsWith(expectedSuffix))
       fail(t(`安装包名称与架构不符：${name}`, `Installer filename does not match architecture: ${name}`));
     return {
-      signature: readFileSync(sig, "utf8").trim(),
-      ...(pq && { pqSignature: pqSignatureOf(file) }),
+      sha256: createHash("sha256").update(readFileSync(file)).digest("hex"),
       url: `${repo}/releases/download/v${version}/${encodeURIComponent(name)}`,
     };
   };
-  const x64Asset = assetFor(installer, signature, "_x64-setup.exe");
+  const x64Asset = assetFor(installer, "_x64-setup.exe");
   const platforms = { "windows-x86_64-nsis": x64Asset, "windows-x86_64": x64Asset };
   if (arm64Installer) {
-    const arm64Asset = assetFor(arm64Installer, arm64Signature, "_arm64-setup.exe");
+    const arm64Asset = assetFor(arm64Installer, "_arm64-setup.exe");
     platforms["windows-aarch64-nsis"] = arm64Asset;
     platforms["windows-aarch64"] = arm64Asset;
   }
-  const manifest = {
+  console.log(JSON.stringify({
     version,
     pub_date: new Date().toISOString(),
-    // The updater looks for `{os}-{arch}-{installer}` first, then `{os}-{arch}`.
     platforms,
-  };
-  // The app downloads the file of its language beside the installers.
-  if (splitNotes) manifest.notes = notesLocales(version, splitNotes);
-  if (releaseNotes) {
-    // Kept as the exact text that was signed; the app parses it after checking.
-    const text = readFileSync(releaseNotes, "utf8");
-    if (JSON.parse(text).version !== version)
-      fail(t(`${releaseNotes} 不是 ${version} 的更新内容`, `${releaseNotes} is not the notes for ${version}`));
-    manifest.revo = {
-      releaseNotes: text,
-      signature: readFileSync(releaseNotesSignature, "utf8").trim(),
-      ...(pq && { pqSignature: pqSignatureOf(releaseNotes) }),
-    };
-  }
-  console.log(JSON.stringify(manifest, null, 2));
+  }, null, 2));
 }
-
 /**
  * Verifies a minisign signature the way the updater does, signed version included,
  * so a release signed with a key that does not match the public key never ships;

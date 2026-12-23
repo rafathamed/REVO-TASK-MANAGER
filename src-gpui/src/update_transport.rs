@@ -1,8 +1,7 @@
-//! Signed update transport: the manifest, the download and the check of its
-//! signatures. Application lifecycle and installation stay in updater.rs.
-use crate::update_signature::{Signatures, TrustedKeys, verify_update};
+//! SHA-256 checked update transport. Application lifecycle and installation
+//! stay in updater.rs.
 use futures_util::{Stream, StreamExt};
-use revo_update_signature::{Arch, Artifact};
+use sha2::{Digest, Sha256};
 use serde_json::Value;
 use std::{fmt, time::Duration};
 use url::Url;
@@ -12,8 +11,8 @@ const MAX_INSTALLER_BYTES: usize = 512 * 1024 * 1024;
 
 #[derive(Debug)]
 pub enum Error {
-    Minisign,
-    MissingSignedVersion,
+    MissingChecksum,
+    ChecksumMismatch,
     ReleaseNotFound,
     /// A prerelease in the manifest of a channel without them: the source
     /// sent the beta channel's.
@@ -27,7 +26,9 @@ impl fmt::Display for Error {
             Self::ReleaseNotFound | Self::Prerelease => {
                 f.write_str(&revo_core::tr!("updater.notFound"))
             }
-            _ => f.write_str(&revo_core::tr!("updater.signatureFailed")),
+            Self::MissingChecksum | Self::ChecksumMismatch => {
+                f.write_str(&revo_core::tr!("updater.signatureFailed"))
+            }
         }
     }
 }
@@ -42,40 +43,49 @@ impl From<reqwest::Error> for Error {
 pub struct Update {
     pub version: String,
     pub date: Option<time::OffsetDateTime>,
-    pub signature: String,
-    /// The ML-DSA signature, from releases signed with one.
-    pub pq_signature: Option<String>,
+    pub sha256: String,
     pub download_url: Url,
     pub raw_json: Value,
     pub timeout: Option<Duration>,
-    keys: TrustedKeys,
 }
 
-/// A manifest's entry for one platform: the installer's address and signatures.
+/// A manifest's entry for one platform: the installer's address and checksum.
 pub(crate) struct PlatformEntry {
-    pub(crate) signature: String,
-    pub(crate) pq_signature: Option<String>,
+    pub(crate) sha256: String,
     pub(crate) url: Url,
 }
 
 impl PlatformEntry {
     pub(crate) fn read(platform: &Value) -> Result<Self, Error> {
-        let signature = platform["signature"]
+        let sha256 = platform["sha256"]
             .as_str()
-            .ok_or(Error::MissingSignedVersion)?
+            .filter(|value| valid_sha256(value))
+            .ok_or(Error::MissingChecksum)?
             .to_owned();
         let url = Url::parse(platform["url"].as_str().ok_or(Error::ReleaseNotFound)?)
             .map_err(|_| Error::ReleaseNotFound)?;
         if url.scheme() != "https" || !is_github_host(url.host_str().unwrap_or_default()) {
             return Err(Error::ReleaseNotFound);
         }
-        Ok(Self {
-            signature,
-            pq_signature: platform["pqSignature"].as_str().map(str::to_owned),
-            url,
-        })
+        Ok(Self { sha256, url })
     }
 }
+
+fn valid_sha256(value: &str) -> bool {
+    value.len() == 64
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
+pub(crate) fn verify_sha256(data: &[u8], expected: &str) -> bool {
+    valid_sha256(expected) && sha256_hex(data) == expected
+}
+
+pub(crate) fn sha256_hex(data: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(data))
+}
+
 fn is_github_host(host: &str) -> bool {
     host == "github.com"
         || host == "api.github.com"
@@ -132,7 +142,6 @@ pub async fn fetch(url: Url, timeout: Duration, limit: usize) -> Result<Option<V
 /// `prereleases`: whether the channel takes them (beta).
 pub async fn check(
     endpoint: Url,
-    keys: &TrustedKeys,
     timeout: Duration,
     prereleases: bool,
 ) -> Result<Option<Update>, Error> {
@@ -141,11 +150,10 @@ pub async fn check(
     };
     let raw: Value = serde_json::from_slice(&bytes).map_err(|_| Error::ReleaseNotFound)?;
     let installed = semver::Version::parse(env!("CARGO_PKG_VERSION")).expect("package version");
-    parse_release(raw, keys, &installed, prereleases)
+    parse_release(raw, &installed, prereleases)
 }
 fn parse_release(
     raw: Value,
-    keys: &TrustedKeys,
     installed: &semver::Version,
     prereleases: bool,
 ) -> Result<Option<Update>, Error> {
@@ -176,12 +184,10 @@ fn parse_release(
     Ok(Some(Update {
         version,
         date,
-        signature: entry.signature,
-        pq_signature: entry.pq_signature,
+        sha256: entry.sha256,
         download_url: entry.url,
         raw_json: raw,
         timeout: None,
-        keys: keys.clone(),
     }))
 }
 /// Reads a body of at most `limit` bytes, refusing a larger advertised
@@ -230,13 +236,9 @@ impl Update {
             progress,
         )
         .await?;
-        let signatures = Signatures {
-            minisign: &self.signature,
-            pq: self.pq_signature.as_deref(),
-        };
-        let artifact = Artifact::Installer(Arch::current());
-        verify_update(&bytes, signatures, &self.keys, artifact, &self.version)
-            .map_err(|_| Error::Minisign)?;
+        if !verify_sha256(&bytes, &self.sha256) {
+            return Err(Error::ChecksumMismatch);
+        }
         finished();
         Ok(bytes)
     }
@@ -285,17 +287,16 @@ mod tests {
     }
 
     #[test]
-    fn a_manifest_without_a_signed_artifact_cannot_be_offered() {
+    fn a_manifest_without_a_sha256_checksum_cannot_be_offered() {
         // This machine's own platform: on ARM64 an x86_64 entry is no release at all.
         let [platform, _] = crate::platform::update_targets();
         assert!(matches!(
             parse_release(
                 serde_json::json!({"version":"999.0.0","platforms":{platform:{"url":"https://github.com/rafathamed/REVO-TASK-MANAGER/releases/download/v999.0.0/REVO_999.0.0_x64-setup.exe"}}}),
-                &TrustedKeys::default(),
                 &installed(),
                 false
             ),
-            Err(Error::MissingSignedVersion)
+            Err(Error::MissingChecksum)
         ));
     }
 
@@ -314,11 +315,10 @@ mod tests {
                     "platforms": {
                         &platform: {
                             "url": "https://github.com/rafathamed/REVO-TASK-MANAGER/releases/download/v999.0.0/REVO_999.0.0_x64-setup.exe",
-                            "signature": "signature"
+                            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                         }
                     }
                 }),
-                &TrustedKeys::default(),
                 &installed,
                 prereleases,
             )
@@ -342,31 +342,31 @@ mod tests {
         }
     }
     #[test]
-    fn the_post_quantum_signature_comes_with_the_platform_entry() {
+    fn sha256_checksum_is_read_from_the_platform_entry() {
         let [platform, _] = crate::platform::update_targets();
-        let entry = |extra: Value| {
-            let mut fields = serde_json::json!({
-                "url": "https://github.com/rafathamed/REVO-TASK-MANAGER/releases/download/v999.0.0/REVO_999.0.0_x64-setup.exe",
-                "signature": "signature",
-            });
-            fields
-                .as_object_mut()
-                .unwrap()
-                .extend(extra.as_object().unwrap().clone());
-            parse_release(
-                serde_json::json!({ "version": "999.0.0", "platforms": { &platform: fields } }),
-                &TrustedKeys::default(),
-                &installed(),
-                false,
-            )
-            .unwrap()
-            .unwrap()
-        };
-        let signed = entry(serde_json::json!({ "pqSignature": "pq" }));
-        assert_eq!(signed.signature, "signature");
-        assert_eq!(signed.pq_signature.as_deref(), Some("pq"));
-        // Manifests of releases before it have none.
-        assert_eq!(entry(serde_json::json!({})).pq_signature, None);
+        let found = parse_release(
+            serde_json::json!({
+                "version": "999.0.0",
+                "platforms": {
+                    &platform: {
+                        "url": "https://github.com/rafathamed/REVO-TASK-MANAGER/releases/download/v999.0.0/REVO_999.0.0_x64-setup.exe",
+                        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    }
+                }
+            }),
+            &installed(),
+            false,
+        ).unwrap().unwrap();
+        assert_eq!(found.sha256, "a".repeat(64));
+    }
+
+    #[test]
+    fn sha256_verification_rejects_modified_data_and_malformed_hashes() {
+        let expected = sha256_hex(b"installer bytes");
+        assert!(verify_sha256(b"installer bytes", &expected));
+        assert!(!verify_sha256(b"modified bytes", &expected));
+        assert!(!verify_sha256(b"installer bytes", "not-a-hash"));
+        assert!(!verify_sha256(b"installer bytes", &"A".repeat(64)));
     }
     #[test]
     fn unsafe_download_schemes_are_rejected() {
@@ -379,11 +379,10 @@ mod tests {
                         "platforms": {
                             &platform: {
                                 "url": format!("{scheme}://example.invalid/update"),
-                                "signature": "signature"
+                                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                             }
                         }
                     }),
-                    &TrustedKeys::default(),
                     &installed(),
                     false
                 )

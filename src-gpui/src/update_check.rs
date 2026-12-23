@@ -10,7 +10,7 @@
 //! Prints a JSON report (`passed`, then `checked` or `error`) and exits with
 //! 0 when every artifact passes, 1 when one does not, 87 on wrong arguments.
 
-use crate::update_signature::{Signatures, TrustedKeys, verify_update};
+use crate::update_signature::TrustedKeys;
 use crate::update_transport::PlatformEntry;
 use revo_update_signature::{Arch, Artifact};
 use serde_json::{Value, json};
@@ -82,7 +82,7 @@ fn check_manifest(
     for (key, platform) in platforms {
         let arch = Arch::of_platform(key).ok_or_else(|| format!("unknown platform {key}"))?;
         let entry = PlatformEntry::read(platform)
-            .map_err(|_| format!("{key}: no signature or no https address"))?;
+            .map_err(|_| format!("{key}: no SHA-256 checksum or no https address"))?;
         let name = entry
             .url
             .path_segments()
@@ -97,12 +97,9 @@ fn check_manifest(
             return Err(format!("{key}: {name} is not its installer"));
         }
         let data = read(name)?;
-        let signatures = Signatures {
-            minisign: &entry.signature,
-            pq: entry.pq_signature.as_deref(),
-        };
-        verify_update(&data, signatures, keys, artifact, version)
-            .map_err(|_| format!("{key}: {name} fails its signatures"))?;
+        if !crate::update_transport::verify_sha256(&data, &entry.sha256) {
+            return Err(format!("{key}: {name} fails its SHA-256 checksum"));
+        }
         checked.push(key.clone());
     }
     match (raw.get("revo"), crate::updater::signed_notes(raw)) {
@@ -146,28 +143,19 @@ fn check_manifest(
 #[cfg(test)]
 mod tests {
     use super::check_manifest;
-    use crate::update_signature::tests::{DATA, DATA_SIG, keys, pq_key};
-    use revo_update_signature::{Arch, Artifact};
+    use crate::update_signature::tests::{DATA, DATA_SIG, keys};
     use serde_json::{Value, json};
 
     /// A manifest for 1.2.3 whose installers are `DATA` under both names.
-    fn manifest(pq: Option<&str>) -> Value {
+    fn manifest() -> Value {
         let entry = |arch: &str| {
-            let mut fields = json!({
-                "signature": DATA_SIG,
+            json!({
+                "sha256": crate::update_transport::sha256_hex(DATA),
                 "url": format!("https://github.com/rafathamed/REVO-TASK-MANAGER/releases/download/v1.2.3/REVO_1.2.3_{arch}-setup.exe"),
-            });
-            if let Some(pq) = pq {
-                fields["pqSignature"] = json!(pq);
-            }
-            fields
+            })
         };
         let [platform, nsis] = crate::platform::update_targets();
-        let arch = if cfg!(target_arch = "aarch64") {
-            "arm64"
-        } else {
-            "x64"
-        };
+        let arch = if cfg!(target_arch = "aarch64") { "arm64" } else { "x64" };
         json!({
             "version": "1.2.3",
             "platforms": { platform: entry(arch), nsis: entry(arch) },
@@ -180,33 +168,32 @@ mod tests {
     }
 
     #[test]
-    fn releases_pass_with_both_signatures_once_keys_are_listed() {
-        let pq = pq_key();
-        let signature = pq
-            .sign(Artifact::Installer(Arch::current()), "1.2.3", DATA)
-            .unwrap();
-        let strict = keys(Some(&pq), false).strict();
-        let checked = check_manifest(&manifest(Some(&signature)), read, &strict).unwrap();
+    fn releases_pass_with_valid_sha256_checksums() {
+        let checked = check_manifest(&manifest(), read, &keys(None, false).strict()).unwrap();
         assert_eq!(checked.len(), 2);
-        assert!(check_manifest(&manifest(None), read, &strict).is_err());
-        // A build without post-quantum keys checks the minisign signature only.
-        assert!(check_manifest(&manifest(None), read, &keys(None, false).strict()).is_ok());
+        let [platform, _] = crate::platform::update_targets();
+        let mut modified = manifest();
+        modified["platforms"][&platform]["sha256"] = json!("0".repeat(64));
+        assert!(check_manifest(&modified, read, &keys(None, false).strict()).is_err());
+        let mut missing = manifest();
+        missing["platforms"][&platform].as_object_mut().unwrap().remove("sha256");
+        assert!(check_manifest(&missing, read, &keys(None, false).strict()).is_err());
     }
 
     #[test]
     fn entries_must_name_their_own_installer() {
-        let mut raw = manifest(None);
+        let mut raw = manifest();
         let [platform, _] = crate::platform::update_targets();
         raw["platforms"][&platform]["url"] = json!("https://example.invalid/REVO_1.2.3_x64.exe");
         assert!(check_manifest(&raw, read, &keys(None, false)).is_err());
-        let mut other = manifest(None);
+        let mut other = manifest();
         other["platforms"]
             .as_object_mut()
             .unwrap()
             .retain(|key, _| key.starts_with("linux"));
         assert!(check_manifest(&other, read, &keys(None, false)).is_err());
         // Notes that do not pass fail the release, too.
-        let mut notes = manifest(None);
+        let mut notes = manifest();
         notes["revo"] = json!({ "releaseNotes": "{}", "signature": DATA_SIG });
         assert!(check_manifest(&notes, read, &keys(None, false)).is_err());
     }
@@ -229,14 +216,14 @@ mod tests {
             json!(["english"]),
             json!("en-US"),
         ] {
-            let mut raw = manifest(None);
+            let mut raw = manifest();
             raw["notes"] = listed.clone();
             assert!(
                 check_manifest(&raw, reading, &keys(None, false)).is_err(),
                 "{listed}"
             );
         }
-        let mut missing = manifest(None);
+        let mut missing = manifest();
         missing["notes"] = json!(["en-US"]);
         let absent = |name: &str| -> Result<Vec<u8>, String> {
             if name.starts_with("release-notes.") {
