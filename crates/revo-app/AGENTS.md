@@ -6,4 +6,4 @@
 - 从管理员进程以普通权限启动程序只经 `revo_app::tasks`（经桌面外壳继承标准令牌并重建环境）：`CreateRestrictedToken(LUA_TOKEN)` 过滤令牌仍属提升会话（`QueryDosDevice` 拒绝访问、网络驱动器不同），仅作无外壳时的回退。
 - 管理员、其他用户、`SYSTEM`、`TrustedInstaller` 及“开启全部特权”启动绝不经后台 `REVOPrivileged` 服务执行；工作线程模拟 `SYSTEM` 用 `ImpersonationScope`，调用 `CreateProcessWithTokenW` 前须先 `revert_now`；`RUNNING` 互斥仅串行化提权或多身份任务，普通权限启动不占锁。
 - 排查令牌来源：日志同时出现 `standard user (elevated split token)`（或 `(no split token)`）与 `paths.device_mapping` 拒绝访问，说明运行在过滤令牌下；经外壳启动的实例记为 `standard user (limited split token)`。
-- 加速代理预设只在 `src/config.rs` 的 `PROXY_PRESETS` 定义；新增代理前用真实 Release 文件实测返回内容与直连逐字节一致。
+- 更新请求仅允许直连 REVO GitHub Releases；禁止添加镜像、代理或其他外部服务端点。
