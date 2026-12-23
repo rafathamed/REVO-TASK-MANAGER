@@ -534,14 +534,14 @@
       "downloadedOf": "Téléchargé {received} de {total} à partir de {source}.",
       "checked": "Dernière vérification : {time}.",
       "checkedFrom": "Dernière vérification : {time}, de {source}.",
-      "source": "Les mises à jour proviennent de GitHub Releases ou du miroir officiel d’REVO. La signature du programme d’installation est vérifiée avant l’installation."
+      "source": "Les mises à jour sont recherchées et téléchargées uniquement depuis GitHub Releases. Avant l’installation, le programme doit correspondre à la somme de contrôle SHA-256 publiée."
     },
     "restart": "Redémarrer et mettre à jour",
     "download": "Télécharger",
     "check": "Rechercher des mises à jour",
     "auto": {
       "title": "Rechercher automatiquement les mises à jour",
-      "desc": "Vérifie une fois par jour. Les nouvelles versions sont téléchargées en arrière-plan et ne sont installées qu’après confirmation."
+      "desc": "Vérifie une fois par jour. Les nouvelles versions ne sont téléchargées qu’après avoir cliqué sur « Télécharger » et ne sont installées qu’après une confirmation distincte."
     },
     "whatsNew": {
       "title": "Afficher les nouveautés après la mise à jour",

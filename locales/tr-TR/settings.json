@@ -527,14 +527,14 @@
       "downloadedOf": "{source} kaynağından {total} içinden {received} indirildi.",
       "checked": "Son denetim: {time}.",
       "checkedFrom": "Son denetim: {time}, {source} kaynağından.",
-      "source": "Güncellemeler GitHub Releases'ten veya resmi REVO yansısından gelir. REVO, yüklemeden önce yükleyici imzasını doğrular."
+      "source": "Güncellemeler yalnızca GitHub Releases üzerinden denetlenir ve indirilir. Yüklemeden önce yükleyici, yayımlanan SHA-256 sağlama toplamıyla eşleşmelidir."
     },
     "restart": "Yeniden başlat ve güncelle",
     "download": "İndir",
     "check": "Güncellemeleri denetle",
     "auto": {
       "title": "Güncellemeleri otomatik denetle",
-      "desc": "Günde bir kez denetler. Yeni sürümler arka planda indirilir ve yalnızca onaydan sonra yüklenir."
+      "desc": "Günde bir kez denetler. Yeni sürümler yalnızca İndir'e tıkladıktan sonra indirilir ve ayrı bir onaydan sonra yüklenir."
     },
     "whatsNew": {
       "title": "Güncellemeden sonra yenilikleri göster",

@@ -17,6 +17,13 @@ pub fn check_update(app: &Host) -> UpdateStatus {
     updater::status(app)
 }
 
+/// Starts an explicit, in-app download; progress arrives as update-status events.
+pub fn download_update(app: &Host) -> UpdateStatus {
+    let handle = app.clone();
+    crate::async_runtime::spawn(async move { updater::download(&handle).await });
+    updater::status(app)
+}
+
 /// Runs the downloaded installer; REVO exits and the installer relaunches it.
 pub fn install_update(app: &Host) -> Result<(), updater::InstallError> {
     updater::install(app)

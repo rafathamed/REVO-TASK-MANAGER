@@ -1,21 +1,18 @@
 //! In-app updates from GitHub Releases.
 //!
-//! A background thread checks a minute after start and then daily. An update
-//! is downloaded right away but installed only when the user asks, because
-//! installing exits REVO. Each channel has a manifest attached to the latest
-//! stable release (`latest.json`, `beta.json`, written by the release
-//! workflow), fetched from GitHub, the official mirror, or a GitHub proxy. The
-//! installer must carry a signature from the key in resources/app.json that also
-//! covers its version (the trusted comment's `version:`), so a proxy can
-//! withhold an update but not alter or downgrade one. Builds that list
-//! post-quantum keys also check the ML-DSA signature beside it
-//! (update_signature.rs). The release notes the update dialog shows are signed
-//! the same way; notes that fail the check are not shown. From 0.9.0 the
-//! checks read `latest-v2.json` (`beta-v2.json`), which lists the notes by
-//! language instead of carrying them: once a newer release is found, the file
-//! of the interface's language (`release-notes.<locale>.json`) is downloaded
-//! from that release. latest.json stays for earlier copies, which take 512 KiB
-//! of notes at most, and for sources without the new manifest.
+//! A background thread checks a minute after start and then daily. It reads
+//! release metadata only; the installer is downloaded only after the user
+//! explicitly asks. The release manifest carries the installer's SHA-256
+//! checksum, which REVO verifies against the downloaded bytes before marking
+//! the installer ready. Installing remains a separate user action.
+//!
+//! The release notes the update dialog shows may retain their legacy
+//! signatures; those checks do not gate the SHA-256-verified installer. From
+//! 0.9.0 the checks read `latest-v2.json` (`beta-v2.json`), which can list
+//! notes by language instead of carrying them: once a newer release is found,
+//! the file of the interface's language (`release-notes.<locale>.json`) is
+//! downloaded from that release. Earlier copies still use `latest.json`
+//! and carry smaller note payloads.
 //!
 //! A downloaded installer is kept in the app's local data folder together
 //! with what the dialog shows about it, so it survives a restart. It is
@@ -547,7 +544,7 @@ impl RequestFailure {
 /// but "operation failed").
 fn cause(e: &Error) -> Cow<'static, str> {
     match e {
-        _ if integrity_error(e) => SIGNATURE.into(),
+        Error::ChecksumMismatch | Error::MissingChecksum => "SHA-256 checksum mismatch".into(),
         Error::ReleaseNotFound => "not found".into(),
         Error::Prerelease => "a prerelease for the stable channel".into(),
         Error::Reqwest(e) => format!(
@@ -911,6 +908,16 @@ fn offers(channel: UpdateChannel, version: &str) -> bool {
 /// dropped; it looks again only if a check was asked for since
 /// (`Inner::begin_check`). Nothing it finds changes a starting install.
 pub async fn check(app: &Host) {
+    check_with_download(app, false).await;
+}
+
+/// Rechecks GitHub Releases and downloads the offered installer only when
+/// the user explicitly asks. Installation remains a separate action.
+pub async fn download(app: &Host) {
+    check_with_download(app, true).await;
+}
+
+async fn check_with_download(app: &Host, requested_download: bool) {
     restored(app.updates()).await;
     // A quiet check leaves the state as it is, so the state alone cannot keep
     // two checks from running at once. Release builds abort on a panic, so
@@ -919,6 +926,9 @@ pub async fn check(app: &Host) {
         let mut inner = app.updates().0.lock().unwrap();
         let before = inner.status.state;
         let begun = inner.begin_check();
+        if requested_download && begun.is_none() {
+            inner.request_download();
+        }
         // Behind a check of the channel before, which looks again once it
         // ends: the state says checking.
         let queued = (inner.status.state != before).then(|| inner.told());
@@ -930,14 +940,19 @@ pub async fn check(app: &Host) {
     let Some(mut generation) = begun else {
         return;
     };
+    let mut download = requested_download;
     loop {
-        check_once(app, generation).await;
-        // Told even when nothing else changed: a check asked for knows by
-        // the count that it has ended (`UpdateStatus::checks_ended`).
+        check_once(app, generation, download).await;
+        // Told even when nothing else changed: a check asked for has ended
+        // once this passes the count that is told in the status. A download
+        // request made during a check is handled by a second pass.
         let mut again = None;
         update_status(app, |inner| again = inner.end_check(generation));
         match again {
-            Some(next) => generation = next,
+            Some((next, download_next)) => {
+                generation = next;
+                download = download_next;
+            }
             None => break,
         }
     }
@@ -953,7 +968,7 @@ async fn restored(updates: &Updates) {
     let _ = updates.1.subscribe().wait_for(|done| *done).await;
 }
 
-async fn check_once(app: &Host, generation: u64) {
+async fn check_once(app: &Host, generation: u64, download_requested: bool) {
     let mut busy = false;
     let mut quiet = false;
     update_status(app, |inner| {
@@ -1065,7 +1080,7 @@ async fn check_once(app: &Host, generation: u64) {
     let mut taken = None;
     update_found(app, generation, |inner| {
         inner.next_check = now + CHECK_EVERY_MS;
-        taken = Some(take_up(inner, found, &update.sha256));
+        taken = Some(take_up(inner, found, &update.sha256, download_requested));
     });
     let Some(TakenUp {
         download,
@@ -1198,7 +1213,7 @@ struct TakenUp {
 
 /// Offers the release a check found: `found` has its version, notes and
 /// source, `sha256` is its installer's checksum.
-fn take_up(inner: &mut Inner, found: UpdateStatus, sha256: &str) -> TakenUp {
+fn take_up(inner: &mut Inner, found: UpdateStatus, sha256: &str, download_requested: bool) -> TakenUp {
     let withdrawn = inner.ready.as_ref().is_some_and(|r| {
         found
             .version
@@ -1227,7 +1242,7 @@ fn take_up(inner: &mut Inner, found: UpdateStatus, sha256: &str) -> TakenUp {
         ..found
     };
     TakenUp {
-        download: false,
+        download: download_requested && !portable && !kept,
         previous,
         withdrawn,
     }
@@ -1237,9 +1252,16 @@ fn take_up(inner: &mut Inner, found: UpdateStatus, sha256: &str) -> TakenUp {
 /// older release stays offered, or the check failed with `error`.
 fn download_failed(inner: &mut Inner, previous: Option<UpdateStatus>, error: String) {
     match previous.filter(|_| inner.ready.is_some()) {
-        Some(offer) => inner.status = offer,
+        Some(mut offer) => {
+            offer.error = Some(error);
+            inner.status = offer;
+        }
         None => {
-            inner.status.state = UpdatePhase::Error;
+            // Keep the release available so a failed download can be retried
+            // explicitly without waiting for the next scheduled check.
+            inner.status.state = UpdatePhase::Available;
+            inner.status.received = 0;
+            inner.status.total = None;
             inner.status.error = Some(error);
         }
     }
@@ -2378,6 +2400,51 @@ mod tests {
         inner
     }
 
+    #[test]
+    fn an_installer_is_downloaded_only_after_an_explicit_request() {
+        let found = |version: &str| UpdateStatus {
+            version: Some(version.into()),
+            ..Default::default()
+        };
+        let hash = "a".repeat(64);
+
+        let mut background = Inner::new(UpdateStatus {
+            state: UpdatePhase::Checking,
+            ..Default::default()
+        });
+        let background_offer = take_up(&mut background, found("1.0.0"), &hash, false);
+        assert!(!background_offer.download);
+        assert_eq!(background.status.state, UpdatePhase::Available);
+
+        let mut requested = Inner::new(UpdateStatus {
+            state: UpdatePhase::Checking,
+            ..Default::default()
+        });
+        let requested_offer = take_up(&mut requested, found("1.0.0"), &hash, true);
+        assert!(requested_offer.download);
+        assert_eq!(requested.status.state, UpdatePhase::Available);
+
+        let mut portable = Inner::new(UpdateStatus {
+            state: UpdatePhase::Checking,
+            portable: true,
+            ..Default::default()
+        });
+        let portable_offer = take_up(&mut portable, found("1.0.0"), &hash, true);
+        assert!(!portable_offer.download);
+        assert!(portable.status.portable);
+    }
+
+    #[test]
+    fn a_download_requested_during_a_check_runs_in_a_second_pass() {
+        let mut inner = Inner::new(UpdateStatus::default());
+        let first = inner.begin_check().unwrap();
+        inner.status.state = UpdatePhase::Checking;
+        inner.request_download();
+        assert_eq!(inner.end_check(first), Some((first, true)));
+        assert_eq!(inner.end_check(first), None);
+    }
+
+
     /// Switching channels while a check fetches, with a check of the new
     /// channel asked for (automatic checks on, or "Check now"): the check
     /// drops what it found for the old channel and looks again.
@@ -2398,7 +2465,8 @@ mod tests {
         assert_eq!(inner.status.state, UpdatePhase::Checking);
         assert_eq!(inner.begin_check(), None, "asked for once");
         // It runs again for the new channel, then ends.
-        let second = inner.end_check(first).unwrap();
+        let (second, download) = inner.end_check(first).unwrap();
+        assert!(!download);
         assert!(inner.current(second));
         assert_eq!(inner.end_check(second), None);
         assert_eq!(inner.begin_check(), Some(second));
@@ -2491,7 +2559,7 @@ mod tests {
             ..Default::default()
         };
         let mut inner = ready("0.9.0");
-        let taken = take_up(&mut inner, found("0.8.0"), "");
+        let taken = take_up(&mut inner, found("0.8.0"), "", false);
         assert!(
             !taken.download,
             "checks never download without user consent"
@@ -2505,7 +2573,7 @@ mod tests {
         assert!(inner.start_install().is_none());
 
         let mut inner = ready("0.8.0");
-        let taken = take_up(&mut inner, found("0.9.0"), "");
+        let taken = take_up(&mut inner, found("0.9.0"), "", false);
         assert!(!taken.download);
         assert!(!taken.withdrawn);
         assert_eq!(
@@ -2518,14 +2586,14 @@ mod tests {
 
         // The kept release found again: nothing to download.
         let mut inner = ready("0.8.0");
-        let taken = take_up(&mut inner, found("0.8.0"), "");
+        let taken = take_up(&mut inner, found("0.8.0"), "", false);
         assert!(!taken.download && !taken.withdrawn);
         assert_eq!(inner.status.state, UpdatePhase::Ready);
 
         // Another build of the kept release, which ranks the same, is still
         // offered for a deliberate download from the GitHub release page.
         let mut inner = ready("0.9.0+2");
-        let taken = take_up(&mut inner, found("0.9.0+1"), "");
+        let taken = take_up(&mut inner, found("0.9.0+1"), "", false);
         assert!(!taken.download);
         assert!(!taken.withdrawn);
         assert_eq!(inner.status.state, UpdatePhase::Available);

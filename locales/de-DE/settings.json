@@ -527,14 +527,14 @@
       "downloadedOf": "{received} von {total} von {source} heruntergeladen.",
       "checked": "Zuletzt überprüft: {time}.",
       "checkedFrom": "Zuletzt überprüft: {time}, von {source}.",
-      "source": "Updates kommen von GitHub-Releases oder dem offiziellen REVO-Spiegel. REVO überprüft die Signatur des Installationsprogramms vor der Installation."
+      "source": "Updates werden ausschließlich über GitHub Releases geprüft und heruntergeladen. Vor der Installation muss das Installationsprogramm mit der veröffentlichten SHA-256-Prüfsumme übereinstimmen."
     },
     "restart": "Neu starten und aktualisieren",
     "download": "Herunterladen",
     "check": "Nach Updates suchen",
     "auto": {
       "title": "Automatisch nach Updates suchen",
-      "desc": "Überprüft einmal täglich. Neue Versionen werden im Hintergrund heruntergeladen und erst nach Bestätigung installiert."
+      "desc": "Prüft einmal täglich. Neue Versionen werden erst nach einem Klick auf „Herunterladen“ geladen und nur nach einer separaten Bestätigung installiert."
     },
     "whatsNew": {
       "title": "Neuerungen nach dem Update anzeigen",

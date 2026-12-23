@@ -12,14 +12,20 @@ been removed from this desktop-only REVO repository.
 
 ## Runtime network controls
 
-- The updater's source selector returns GitHub Releases only.
+- The updater's active source selector returns GitHub Releases only.
 - Update requests require HTTPS and a GitHub-controlled host.
 - Redirects are restricted to github.com, api.github.com, and
   *.githubusercontent.com.
 - The updater bypasses system proxies; mirror and custom proxy routes are not
   exposed in Settings.
-- The application does not download or install update installers automatically.
-  An available update opens the REVO GitHub release page for the user.
+- Background update checks retrieve release metadata only. An installer is
+  downloaded only after the user explicitly clicks Download in the app.
+- The app verifies the downloaded installer against the SHA-256 checksum in
+  the GitHub release manifest before marking it ready. Installation requires
+  a separate user action; there is no silent download, automatic install, or
+  automatic restart.
+- Portable copies open the GitHub release page for manual download and
+  replacement; they do not perform an in-app update.
 - The privileged service no longer depends on an HTTP client.
 - PawnIO package downloads are disabled. Kernel sensor support requires a
   compatible driver installed separately by the user.
@@ -31,9 +37,10 @@ been removed from this desktop-only REVO repository.
 ## User-initiated network activity
 
 Opening the repository, discussions, or a release page launches the user's
-default browser. GitHub receives normal request metadata, including public IP,
-request time, resource URL, and user-agent. REVO does not send process lists,
-hardware inventories, settings, history, file paths, or diagnostic logs.
+default browser. Update checks and explicit installer downloads contact GitHub
+directly. GitHub receives normal request metadata, including public IP, request
+time, resource URL, and user-agent. REVO does not send process lists, hardware
+inventories, settings, history, file paths, or diagnostic logs.
 
 ## Build-time network activity
 

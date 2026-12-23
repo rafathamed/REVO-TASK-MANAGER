@@ -592,7 +592,7 @@ impl Desktop {
                 self.prefs.set("update.from", &self.held.info.version);
                 self.install_update(window, cx);
             }
-            UpdatePhase::Available => {
+            UpdatePhase::Available if status.portable => {
                 let version = status.version.clone().unwrap_or_default();
                 self.request(
                     crate::app_command::AppCommand::OpenReleasePage { version },
@@ -602,6 +602,15 @@ impl Desktop {
                     cx,
                 );
                 self.close_overlay(window, cx);
+            }
+            UpdatePhase::Available => {
+                self.request(
+                    crate::app_command::AppCommand::DownloadUpdate,
+                    None,
+                    crate::app_command::RequestMeta::default(),
+                    window,
+                    cx,
+                );
             }
             UpdatePhase::Disabled
             | UpdatePhase::Idle
@@ -673,7 +682,10 @@ impl Desktop {
         let subtitle = self.update_subtitle(status, &target, offer);
         let can_install =
             offer && matches!(state, Some(UpdatePhase::Ready | UpdatePhase::Installing));
-        let can_download = offer && state == Some(UpdatePhase::Available);
+        let portable_offer =
+            offer && state == Some(UpdatePhase::Available) && status.is_some_and(|s| s.portable);
+        let can_download =
+            offer && state == Some(UpdatePhase::Available) && !status.is_some_and(|s| s.portable);
         // The installer's size, once known.
         let total = status
             .and_then(|status| status.total)
@@ -729,7 +741,10 @@ impl Desktop {
             .map(|error| error.text.clone())
             .or_else(|| {
                 status
-                    .filter(|_| state == Some(UpdatePhase::Error))
+                    .filter(|_| matches!(
+                        state,
+                        Some(UpdatePhase::Error | UpdatePhase::Available | UpdatePhase::Ready)
+                    ))
                     .and_then(|status| status.error.clone())
             })
             .filter(|f| !f.is_empty());
@@ -775,7 +790,7 @@ impl Desktop {
                 self.btn(
                     format!("modal-{id}-download"),
                     label("updates.dialog.download"),
-                    Some("ExternalIcon"),
+                    Some("DownloadIcon"),
                     Tone::Accent,
                 )
                 .min_w(px(96.))
@@ -884,7 +899,7 @@ impl Desktop {
                                 ),
                             )
                         })
-                        .when(can_download, |d| {
+                        .when(portable_offer, |d| {
                             d.child(
                                 self.rise(
                                     "update-rise-portable",

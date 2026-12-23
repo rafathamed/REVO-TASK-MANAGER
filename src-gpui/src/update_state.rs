@@ -106,6 +106,8 @@ pub(crate) struct Inner {
     pub(crate) generation: u64,
     /// Checks ended so far (`UpdateStatus::checks_ended`).
     ended: u64,
+    /// A user requested a download while another check was already running.
+    download_requested: bool,
 }
 
 impl Inner {
@@ -118,6 +120,7 @@ impl Inner {
             again: false,
             generation: 0,
             ended: 0,
+            download_requested: false,
         }
     }
 
@@ -126,6 +129,16 @@ impl Inner {
         UpdateStatus {
             checks_ended: self.ended,
             ..self.status.clone()
+        }
+    }
+
+    /// A user asked to download a release. If a check is in flight, its
+    /// completion schedules a second pass with downloading enabled.
+    pub(crate) fn request_download(&mut self) {
+        if !self.status.portable
+            && matches!(self.status.state, UpdatePhase::Available | UpdatePhase::Checking)
+        {
+            self.download_requested = true;
         }
     }
 
@@ -142,6 +155,7 @@ impl Inner {
         }
         self.generation += 1;
         self.again = false;
+        self.download_requested = false;
         self.ready = None;
         self.next_check = 0;
         self.status = UpdateStatus {
@@ -178,12 +192,17 @@ impl Inner {
     /// the same lock as `reset` and `begin_check`, so a request either
     /// reaches this check or finds none running and starts one. Either way
     /// the check is counted as ended (`told`).
-    pub(crate) fn end_check(&mut self, generation: u64) -> Option<u64> {
+    pub(crate) fn end_check(&mut self, generation: u64) -> Option<(u64, bool)> {
         self.ended += 1;
+        let download = std::mem::take(&mut self.download_requested);
         if self.again && self.generation != generation {
             self.again = false;
             self.checking = Some(self.generation);
-            return Some(self.generation);
+            return Some((self.generation, download));
+        }
+        if download {
+            self.checking = Some(self.generation);
+            return Some((self.generation, true));
         }
         self.again = false;
         self.checking = None;

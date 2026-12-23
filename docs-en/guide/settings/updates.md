@@ -1,6 +1,6 @@
 # Updates
 
-This page describes update checks, notifications, GitHub release pages, and signature verification in REVO.
+This page describes update checks, notifications, GitHub releases, and installer integrity.
 
 ## Checking for updates
 
@@ -11,24 +11,24 @@ This page describes update checks, notifications, GitHub release pages, and sign
 
 ## When an update is available
 
-REVO reads version information and available signed release notes from REVO GitHub Releases, then displays the version and notes in the app.
+REVO reads version information from the REVO GitHub Releases repository and displays the available version and release notes in the app.
 
-Choose **View on GitHub Releases** to open the corresponding REVO release page. The app does not download installers in the background and does not install or restart automatically. Download the Windows installer from GitHub Releases and run it manually. The portable version also requires a manual download and file replacement.
+For an installed copy, click **Download** in REVO. The app downloads the installer from GitHub and checks its SHA-256 checksum against the value in the release manifest. Only after the checksum matches does the app offer **Restart and update**. Installing is a separate action and may require administrator permission.
 
-## Signature verification
+The app does not download installers in the background, install updates automatically, or restart without your action. A portable copy opens the GitHub release page; download the new portable file yourself and replace the old executable.
 
-REVO's release workflow signs installers and release notes with a project-owned Minisign key. Once the REVO public key is configured, the app can verify signed release notes. The installer and its signature file are published together on GitHub Releases. After downloading manually, follow the steps in [update signing](../../development/signing.md) to verify the files.
+## Installer integrity
 
-Before the first release, generate a REVO-owned key and configure the public key and GitHub Actions Secrets as described in [SIGNING_SETUP.md](../../../SIGNING_SETUP.md). Never reuse Argus signing keys.
+Each release manifest includes a SHA-256 checksum for its installer. REVO computes the checksum of the downloaded bytes and rejects the installer if it does not match the manifest. This detects corruption or a mismatch between the published manifest and installer. Because both the manifest and installer come from the same GitHub repository over HTTPS, SHA-256 is not an independent digital signature; trust in the published checksum depends on the security of the GitHub repository and account.
 
 ## Notifications and release notes
 
 When a new version is found, REVO can show a status-bar notice, a bottom-right toast, or a Windows notification. Settings control whether update notifications appear and whether release notes are shown after the app version changes. The system tray also indicates an available update.
 
-Release notes use the current interface language when a translation is available. Choose **View on GitHub Releases** to browse all published versions.
+Release notes use the current interface language when a translation is available. Choose **View on GitHub** to browse all published versions.
 
 ## Network and privacy
 
-Update checks connect only to GitHub over HTTPS. REVO does not use Cloudflare mirrors, proxies, other update servers, or background telemetry. GitHub receives normal request metadata such as public IP, request time, resource URL, and user-agent. REVO does not upload process lists, hardware inventories, settings, history, or diagnostic logs.
+Update checks and installer downloads use GitHub over HTTPS. An installer is downloaded only after the user clicks **Download**. REVO does not use Cloudflare mirrors, custom proxies, other update servers, or background telemetry. GitHub receives normal request metadata such as public IP, request time, resource URL, and user-agent. REVO does not upload process lists, hardware inventories, settings, history, or diagnostic logs.
 
 See the [network audit](../../../NETWORK_AUDIT.md) for the full scope and validation limitations.

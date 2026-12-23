@@ -30,7 +30,7 @@
     "stable": "穩定版",
     "beta": "測試版",
     "released": "{date}發布",
-    "verified": "簽章驗證通過",
+    "verified": "SHA-256 雜湊值已驗證",
     "source": "來自 {source}",
     "progress": "已下載 {received} / {total}",
     "changes": "{count} 項變更",
@@ -56,7 +56,7 @@
     "confirm": "更新服務"
   },
   "notification": {
-    "ready": "更新已下載並通過簽章驗證。按一下檢視更新內容並安裝。",
+    "ready": "更新已下載，SHA-256 雜湊值已驗證。按一下以檢視更新內容並安裝。",
     "available": "免安裝版需從發行頁下載新版本。按一下檢視更新內容。"
   },
   "website": "在 GitHub Releases 查看"

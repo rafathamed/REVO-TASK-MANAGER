@@ -506,14 +506,14 @@
       "downloadedOf": "已下载 {received} / {total}，来自 {source}。",
       "checked": "上次检查：{time}。",
       "checkedFrom": "上次检查：{time}，来自 {source}。",
-      "source": "更新来自 GitHub Releases 或 REVO 官方镜像，安装前校验安装包签名。"
+      "source": "更新仅从 GitHub Releases 检查和下载。安装前，安装包的 SHA-256 校验和必须与发布的值一致。"
     },
     "restart": "重启并更新",
     "download": "前往下载",
     "check": "检查更新",
     "auto": {
       "title": "自动检查更新",
-      "desc": "每天检查一次，新版本在后台下载，安装前需手动确认。"
+      "desc": "每天检查一次。只有点击“下载”后才会下载新版本，并且只有在另行确认后才会安装。"
     },
     "whatsNew": {
       "title": "更新后显示更新内容",

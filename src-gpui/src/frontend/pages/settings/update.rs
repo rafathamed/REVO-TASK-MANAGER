@@ -73,7 +73,8 @@ impl Desktop {
             match status.state {
                 UpdatePhase::Disabled => status.error.clone().unwrap_or_default(),
                 UpdatePhase::Ready => label("settings.update.detail.ready"),
-                UpdatePhase::Available => label("updates.dialog.portable"),
+                UpdatePhase::Available if status.portable => label("updates.dialog.portable"),
+                UpdatePhase::Available => String::new(),
                 UpdatePhase::Downloading => match total {
                     Some(total) => tr!(
                         "settings.update.detail.downloadedOf",
@@ -148,27 +149,48 @@ impl Desktop {
             );
         }
         if state == Some(UpdatePhase::Available) && !version.is_empty() {
-            let version = version.to_owned();
-            controls.push(
-                self.btn(
-                    "update-download",
-                    label("updates.website"),
-                    Some("ExternalIcon"),
-                    Tone::Accent,
-                )
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    this.request(
-                        crate::app_command::AppCommand::OpenReleasePage {
-                            version: version.clone(),
-                        },
-                        None,
-                        crate::app_command::RequestMeta::default(),
-                        window,
-                        cx,
-                    );
-                }))
-                .into_any_element(),
-            );
+            if status.is_some_and(|status| status.portable) {
+                let version = version.to_owned();
+                controls.push(
+                    self.btn(
+                        "update-download",
+                        label("updates.website"),
+                        Some("ExternalIcon"),
+                        Tone::Accent,
+                    )
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.request(
+                            crate::app_command::AppCommand::OpenReleasePage {
+                                version: version.clone(),
+                            },
+                            None,
+                            crate::app_command::RequestMeta::default(),
+                            window,
+                            cx,
+                        );
+                    }))
+                    .into_any_element(),
+                );
+            } else {
+                controls.push(
+                    self.btn(
+                        "update-download",
+                        label("updates.dialog.download"),
+                        Some("DownloadIcon"),
+                        Tone::Accent,
+                    )
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.request(
+                            crate::app_command::AppCommand::DownloadUpdate,
+                            None,
+                            crate::app_command::RequestMeta::default(),
+                            window,
+                            cx,
+                        );
+                    }))
+                    .into_any_element(),
+                );
+            }
         }
         if !offered && state != Some(UpdatePhase::Disabled) {
             controls.push(
@@ -198,7 +220,10 @@ impl Desktop {
                 .child(self.progress_bar(total.map(|total| (received / total).min(1.) as f32), cx))
         });
         let error = status
-            .filter(|status| matches!(status.state, UpdatePhase::Error | UpdatePhase::Ready))
+            .filter(|status| matches!(
+                status.state,
+                UpdatePhase::Error | UpdatePhase::Available | UpdatePhase::Ready
+            ))
             .and_then(|status| status.error.clone())
             .or_else(|| {
                 self.overlay

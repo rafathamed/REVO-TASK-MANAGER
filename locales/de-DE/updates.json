@@ -30,7 +30,7 @@
     "stable": "Stabil",
     "beta": "Beta",
     "released": "Veröffentlicht {date}",
-    "verified": "Signatur überprüft",
+    "verified": "SHA-256-Prüfsumme geprüft",
     "source": "Von {source}",
     "progress": "{received} von {total} heruntergeladen",
     "changes": {
@@ -59,7 +59,7 @@
     "confirm": "Dienst aktualisieren"
   },
   "notification": {
-    "ready": "Das Update wurde heruntergeladen und seine Signatur geprüft. Klicken Sie, um die Neuerungen zu sehen und es zu installieren.",
+    "ready": "Das Update wurde heruntergeladen und die SHA-256-Prüfsumme überprüft. Klicken Sie, um Neuerungen zu sehen und es zu installieren.",
     "available": "Die portable Version wird aktualisiert, indem Sie die neue Version von der Release-Seite herunterladen. Klicken Sie, um die Neuerungen zu sehen."
   },
   "website": "Auf GitHub Releases anzeigen"

@@ -534,14 +534,14 @@
       "downloadedOf": "{received} de {total} baixados ({source}).",
       "checked": "Última verificação: {time}.",
       "checkedFrom": "Última verificação: {time}, de {source}.",
-      "source": "As atualizações vêm do GitHub Releases ou do espelho oficial do REVO. O REVO verifica a assinatura do instalador antes de instalar."
+      "source": "As atualizações são verificadas e baixadas somente do GitHub Releases. Antes da instalação, o instalador deve corresponder à soma SHA-256 publicada."
     },
     "restart": "Reiniciar e atualizar",
     "download": "Baixar",
     "check": "Verificar atualizações",
     "auto": {
       "title": "Verificar atualizações automaticamente",
-      "desc": "Verifica uma vez por dia. Novas versões são baixadas em segundo plano e instaladas apenas após confirmação."
+      "desc": "Verifica uma vez por dia. Novas versões só são baixadas depois de clicar em Baixar e instaladas após uma confirmação separada."
     },
     "whatsNew": {
       "title": "Mostrar novidades após atualizar",

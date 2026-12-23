@@ -484,14 +484,14 @@
       "downloadedOf": "已下載 {received} / {total}，來自 {source}。",
       "checked": "上次檢查：{time}。",
       "checkedFrom": "上次檢查：{time}，來自 {source}。",
-      "source": "更新來自 GitHub Releases 或 REVO 官方鏡像，安裝前驗證安裝套件簽章。"
+      "source": "更新僅從 GitHub Releases 檢查和下載。安裝前，安裝套件的 SHA-256 雜湊值必須與發布的值一致。"
     },
     "restart": "重新啟動並更新",
     "download": "前往下載",
     "check": "檢查更新",
     "auto": {
       "title": "自動檢查更新",
-      "desc": "每天檢查一次，新版本在背景下載，安裝前需手動確認。"
+      "desc": "每天檢查一次。只有按下「下載」後才會下載新版本，並且只有另行確認後才會安裝。"
     },
     "whatsNew": {
       "title": "更新後顯示更新內容",
