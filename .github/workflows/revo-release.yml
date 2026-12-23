@@ -1,0 +1,112 @@
+name: REVO signed GitHub release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: revo-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26.15.1
+      - name: Install Rust stable
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add x86_64-pc-windows-msvc
+      - name: Activate pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.30.1 --activate
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check release tag and signing configuration
+        env:
+          REVO_SIGNING_PRIVATE_KEY: ${{ secrets.REVO_SIGNING_PRIVATE_KEY }}
+        run: |
+          if (-not $env:REVO_SIGNING_PRIVATE_KEY) {
+            throw "Missing repository secret REVO_SIGNING_PRIVATE_KEY. Follow SIGNING_SETUP.md."
+          }
+          git fetch origin main
+          git merge-base --is-ancestor $env:GITHUB_SHA origin/main
+          if ($LASTEXITCODE -ne 0) { throw "Release tags must point to a commit on main." }
+          node scripts/release.mjs verify $env:GITHUB_REF_NAME
+          if ($LASTEXITCODE -ne 0) { throw "Release verification failed." }
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          if ($version.Contains("-")) { throw "This workflow publishes stable releases only." }
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Build update signer
+        run: cargo build --locked -p revo-update-signer --release
+      - name: Build REVO application
+        run: node scripts/build.mjs --arch x64
+      - name: Install NSIS
+        run: ./scripts/install-nsis.ps1
+      - name: Package Windows installer
+        run: node scripts/build.mjs --bundle-only --arch x64
+      - name: Generate release notes
+        run: |
+          New-Item -ItemType Directory -Path notes -Force | Out-Null
+          node scripts/release.mjs release-notes $env:VERSION notes
+          if ($LASTEXITCODE -ne 0) { throw "Could not generate signed release notes." }
+          node scripts/release.mjs notes $env:VERSION | Set-Content -Path notes.md -Encoding utf8
+      - name: Sign installer and notes with REVO key
+        env:
+          REVO_SIGNING_PRIVATE_KEY: ${{ secrets.REVO_SIGNING_PRIVATE_KEY }}
+          REVO_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.REVO_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          $installer = Get-ChildItem "target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          if (-not $installer) { throw "The REVO installer was not produced." }
+          $files = @($installer.FullName) + @(Get-ChildItem notes -Filter "*.json" | ForEach-Object { $_.FullName })
+          & "target/release/revo-update-signer.exe" $env:VERSION @files
+          if ($LASTEXITCODE -ne 0) { throw "REVO update signing failed." }
+          "INSTALLER=$($installer.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Verify signatures and prepare GitHub manifests
+        run: |
+          node scripts/release.mjs check-signature $env:VERSION $env:INSTALLER "$($env:INSTALLER).sig"
+          if ($LASTEXITCODE -ne 0) { throw "Installer signature verification failed." }
+          Get-ChildItem notes -Filter "*.json" | ForEach-Object {
+            node scripts/release.mjs check-signature $env:VERSION $_.FullName "$($_.FullName).sig"
+            if ($LASTEXITCODE -ne 0) { throw "Release notes signature verification failed: $($_.Name)" }
+          }
+          node scripts/release.mjs manifest $env:VERSION $env:INSTALLER "$($env:INSTALLER).sig" notes/release-notes.json notes/release-notes.json.sig | Set-Content -Path latest.json -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { throw "Could not create legacy update manifest." }
+          node scripts/release.mjs manifest $env:VERSION $env:INSTALLER "$($env:INSTALLER).sig" --split-notes notes | Set-Content -Path latest-v2.json -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { throw "Could not create split update manifest." }
+          Copy-Item latest.json beta.json
+          Copy-Item latest-v2.json beta-v2.json
+          New-Item -ItemType Directory -Path publication/assets -Force | Out-Null
+          Copy-Item $env:INSTALLER publication/assets/
+          Copy-Item "$($env:INSTALLER).sig" publication/assets/
+          Copy-Item notes/release-notes.json publication/assets/
+          Copy-Item notes/release-notes.json.sig publication/assets/
+          node scripts/release.mjs notes-envelopes $env:VERSION notes publication/assets
+          if ($LASTEXITCODE -ne 0) { throw "Could not prepare signed language note envelopes." }
+          Copy-Item latest.json,beta.json,latest-v2.json,beta-v2.json publication/assets/
+          Get-ChildItem publication/assets -File | ForEach-Object {
+            $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          } | Set-Content publication/assets/SHA256SUMS.txt -Encoding ascii
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $assets = @(Get-ChildItem publication/assets -File | ForEach-Object { $_.FullName })
+          gh release create $env:GITHUB_REF_NAME @assets --verify-tag --title "REVO TASK MANAGER $env:GITHUB_REF_NAME" --notes-file notes.md
+          if ($LASTEXITCODE -ne 0) { throw "GitHub release publishing failed." }
