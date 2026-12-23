@@ -3,22 +3,15 @@
 //! this build, which the About page and the tray show as well.
 use super::super::section_rail::SectionCard;
 use super::*;
-use crate::frontend::backend::settings_edit::{UpdateChange, typed_proxy, update_settings};
+use crate::frontend::backend::settings_edit::{UpdateChange, update_settings};
 use crate::frontend::widgets::{ButtonExt, Tone};
-use crate::settings::{UpdateChannel, UpdateRoute};
+use crate::settings::UpdateChannel;
 use crate::updater::UpdatePhase;
 
 /// The channels on offer, each with the text that names it.
 const CHANNELS: [(UpdateChannel, &str); 2] = [
     (UpdateChannel::Stable, "settings.update.channel.stable"),
     (UpdateChannel::Beta, "settings.update.channel.beta"),
-];
-
-/// The routes on offer, each with the text that names it.
-const ROUTES: [(UpdateRoute, &str); 3] = [
-    (UpdateRoute::Auto, "settings.update.route.auto"),
-    (UpdateRoute::Direct, "settings.update.route.direct"),
-    (UpdateRoute::Proxy, "settings.update.route.proxy"),
 ];
 
 impl Desktop {
@@ -29,16 +22,6 @@ impl Desktop {
         self.edit_settings(update_settings(change), window, cx);
     }
 
-    fn save_proxy_draft(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(input) = self.overlay.inputs.get("proxyDraft").cloned() else {
-            return;
-        };
-        // Whether it is the proxy saved is told as it is sent, after the
-        // settings changes waiting before it.
-        if let Some(edit) = typed_proxy(&input.read(cx).value()) {
-            self.edit_settings(edit, window, cx);
-        }
-    }
 
     pub(super) fn update_cards(
         &mut self,
@@ -380,136 +363,8 @@ impl Desktop {
             "settings.update.channel.desc",
             vec![channel_select],
         ));
-        let route = self.held.settings.update_route;
-        let route_select = self.select(
-            "update-route",
-            label("settings.update.route.label"),
-            ROUTES.iter().map(|(_, key)| label(key)).collect(),
-            ROUTES.iter().position(|(known, _)| *known == route),
-            false,
-            |this, index, window, cx| {
-                this.save_update(UpdateChange::Route(ROUTES[index].0), window, cx)
-            },
-            cx,
-        );
-        cards.push(self.setting_text(
-            "updateRoute",
-            "GlobeIcon",
-            "settings.update.route.label",
-            "settings.update.route.desc",
-            vec![route_select],
-        ));
-        if route != UpdateRoute::Direct {
-            let proxy = self.held.settings.update_proxy.clone();
-            let presets = crate::updater::PROXY_PRESETS;
-            let custom = self.overlay.proxy_draft.is_some() || !presets.contains(&proxy.as_str());
-            let mut options = presets
-                .iter()
-                .map(|preset| {
-                    url::Url::parse(preset)
-                        .ok()
-                        .and_then(|u| u.host_str().map(str::to_owned))
-                        .unwrap_or_else(|| (*preset).to_owned())
-                })
-                .collect::<Vec<_>>();
-            options.push(label("settings.update.proxy.custom"));
-            let selected = if custom {
-                presets.len()
-            } else {
-                presets.iter().position(|p| *p == proxy).unwrap_or(0)
-            };
-            let proxy_select = self.select(
-                "update-proxy",
-                label("settings.update.proxy.label"),
-                options,
-                Some(selected),
-                false,
-                move |this, index, window, cx| {
-                    if index >= presets.len() {
-                        let current = this.held.settings.update_proxy.clone();
-                        let draft = if presets.contains(&current.as_str()) {
-                            "https://".to_owned()
-                        } else {
-                            current
-                        };
-                        this.overlay.inputs.remove("proxyDraft");
-                        this.overlay.proxy_draft = Some(draft);
-                    } else {
-                        this.overlay.proxy_draft = None;
-                        this.overlay.inputs.remove("proxyDraft");
-                        this.save_update(
-                            UpdateChange::Proxy(presets[index].to_owned()),
-                            window,
-                            cx,
-                        );
-                    }
-                    cx.notify();
-                },
-                cx,
-            );
-            cards.push(self.setting_text(
-                "updateProxy",
-                "TransferIcon",
-                "settings.update.proxy.label",
-                if route == UpdateRoute::Auto {
-                    "settings.update.proxy.fallback"
-                } else {
-                    "settings.update.proxy.only"
-                },
-                vec![proxy_select],
-            ));
-            if custom {
-                let initial = self
-                    .overlay
-                    .proxy_draft
-                    .clone()
-                    .unwrap_or_else(|| proxy.clone());
-                let input = self.inline_input(
-                    "proxyDraft",
-                    &initial,
-                    |this, window, cx| this.save_proxy_draft(window, cx),
-                    window,
-                    cx,
-                );
-                let draft = input.read(cx).value().trim().to_owned();
-                // While a settings change is on its way, the proxy saved may
-                // change before this one is sent: it is told then whether
-                // the draft saves anything.
-                let unchanged = draft == proxy && !self.awaits(&Answer::Settings);
-                let form = div()
-                    .flex()
-                    .items_center()
-                    .gap(px(8.))
-                    .child(div().w(px(220.)).child(self.text_field(
-                        &input,
-                        widgets::input(&input),
-                        label("settings.update.custom.label").into(),
-                        true,
-                        window,
-                        cx,
-                    )))
-                    .child(
-                        self.btn(
-                            "proxy-save",
-                            label("settings.update.custom.save"),
-                            None,
-                            Tone::Plain,
-                        )
-                        .inert(draft.is_empty() || unchanged)
-                        .on_click(
-                            cx.listener(|this, _, window, cx| this.save_proxy_draft(window, cx)),
-                        ),
-                    )
-                    .into_any_element();
-                cards.push(self.setting_text(
-                    "customProxy",
-                    "GlobeIcon",
-                    "settings.update.custom.title",
-                    "settings.update.custom.desc",
-                    vec![form],
-                ));
-            }
-        }
+        // REVO update checks use GitHub only; mirrors and custom proxies are removed.
+
     }
 
     /// Starts the downloaded installer; a declined prompt is no failure.
