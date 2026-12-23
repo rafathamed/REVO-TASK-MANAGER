@@ -43,6 +43,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           pnpm test
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # Imported source documents retain stale internal links; keep the report visible
+      # without blocking the independently enforced code, localization and test checks.
       - name: Documentation lint (inherited source reference warnings)
         shell: pwsh
         continue-on-error: true
