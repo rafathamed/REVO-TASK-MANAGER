@@ -9,14 +9,16 @@ the full license, and third-party notices are retained.
 ## Network and privacy
 
 - Process, hardware, history, and connection data are processed locally.
-- No usage telemetry, advertising trackers, or automatic crash uploads.
-- Update checks use this repository's GitHub Releases only.
-- Update checks may run at startup and can also be started manually.
-- Release installers are not downloaded or installed automatically.
+- No usage telemetry, advertising trackers, analytics beacons, or automatic crash uploads.
+- The updater checks this repository's GitHub Releases only.
+- Checks can run automatically after startup and manually from Settings.
+- Release installers are never downloaded or installed automatically.
+- The first signed REVO release requires a REVO-owned signing key. See
+  SIGNING_SETUP.md; no upstream signing key is reused.
 - The optional PawnIO driver is never downloaded by REVO; install it separately
   if kernel sensor readings are required.
-- The app does not contact the former Argus website, mirrors, proxies,
-  community servers, or analytics services.
+- The installed app does not contact the former Argus website, mirrors,
+  proxies, community servers, or analytics services.
 
 ## Build
 
