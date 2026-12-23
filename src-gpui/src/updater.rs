@@ -985,6 +985,13 @@ async fn check_once(app: &Host, generation: u64, download_requested: bool) {
                 checked_at: inner.status.checked_at,
                 ..Default::default()
             };
+        } else if !busy && download_requested {
+            // A newer release may be offered while an older verified
+            // installer is kept. Show that the explicit recheck is running.
+            inner.status.state = UpdatePhase::Checking;
+            inner.status.error = None;
+            inner.status.received = 0;
+            inner.status.total = None;
         }
     });
     if busy {
@@ -2447,10 +2454,14 @@ mod tests {
 
     #[test]
     fn a_download_requested_during_a_check_runs_in_a_second_pass() {
-        let mut inner = Inner::new(UpdateStatus::default());
+        let mut inner = Inner::new(UpdateStatus {
+            state: UpdatePhase::Available,
+            version: Some("1.0.0".into()),
+            ..Default::default()
+        });
         let first = inner.begin_check().unwrap();
-        inner.status.state = UpdatePhase::Checking;
         inner.request_download();
+        assert_eq!(inner.status.state, UpdatePhase::Checking);
         assert_eq!(inner.end_check(first), Some((first, true)));
         assert_eq!(inner.end_check(first), None);
     }

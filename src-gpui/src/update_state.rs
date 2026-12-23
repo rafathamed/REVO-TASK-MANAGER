@@ -139,6 +139,10 @@ impl Inner {
             && matches!(self.status.state, UpdatePhase::Available | UpdatePhase::Checking)
         {
             self.download_requested = true;
+            self.status.state = UpdatePhase::Checking;
+            self.status.error = None;
+            self.status.received = 0;
+            self.status.total = None;
         }
     }
 
