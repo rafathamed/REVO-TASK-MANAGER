@@ -1232,7 +1232,12 @@ struct TakenUp {
 
 /// Offers the release a check found: `found` has its version, notes and
 /// source, `sha256` is its installer's checksum.
-fn take_up(inner: &mut Inner, found: UpdateStatus, sha256: &str, download_requested: bool) -> TakenUp {
+fn take_up(
+    inner: &mut Inner,
+    found: UpdateStatus,
+    sha256: &str,
+    download_requested: bool,
+) -> TakenUp {
     let withdrawn = inner.ready.as_ref().is_some_and(|r| {
         found
             .version
@@ -2479,7 +2484,6 @@ mod tests {
         assert_eq!(inner.status.version.as_deref(), Some("1.0.0"));
         assert_eq!(inner.status.error.as_deref(), Some("network failed"));
     }
-
 
     /// Switching channels while a check fetches, with a check of the new
     /// channel asked for (automatic checks on, or "Check now"): the check

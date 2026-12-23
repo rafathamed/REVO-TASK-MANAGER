@@ -220,10 +220,12 @@ impl Desktop {
                 .child(self.progress_bar(total.map(|total| (received / total).min(1.) as f32), cx))
         });
         let error = status
-            .filter(|status| matches!(
-                status.state,
-                UpdatePhase::Error | UpdatePhase::Available | UpdatePhase::Ready
-            ))
+            .filter(|status| {
+                matches!(
+                    status.state,
+                    UpdatePhase::Error | UpdatePhase::Available | UpdatePhase::Ready
+                )
+            })
             .and_then(|status| status.error.clone())
             .or_else(|| {
                 self.overlay

@@ -136,7 +136,10 @@ impl Inner {
     /// completion schedules a second pass with downloading enabled.
     pub(crate) fn request_download(&mut self) {
         if !self.status.portable
-            && matches!(self.status.state, UpdatePhase::Available | UpdatePhase::Checking)
+            && matches!(
+                self.status.state,
+                UpdatePhase::Available | UpdatePhase::Checking
+            )
         {
             self.download_requested = true;
             self.status.state = UpdatePhase::Checking;
