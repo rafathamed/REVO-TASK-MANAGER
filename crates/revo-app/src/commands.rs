@@ -1414,29 +1414,20 @@ pub fn homepage() -> &'static str {
 /// A project destination named by the interface. Unknown names and arbitrary
 /// URLs are rejected.
 pub fn project_page(
-    homepage: &str,
+    _homepage: &str,
     repository: &str,
-    locale: Locale,
+    _locale: Locale,
     page: &str,
 ) -> Option<String> {
-    let docs = if matches!(locale, Locale::ZhCn | Locale::ZhTw) {
-        "/docs"
-    } else {
-        "/en/docs"
-    };
+    let root = repository.trim_end_matches('/');
     Some(match page {
-        "download" => website_page(homepage, locale, "/download/"),
-        "changelog" => website_page(homepage, locale, "/changelog/"),
-        "guide" => format!("{}{docs}/guide/", homepage.trim_end_matches('/')),
-        "aiAccess" => format!(
-            "{}{docs}/guide/settings/ai-access/",
-            homepage.trim_end_matches('/')
-        ),
-        // The issue forms, with the questions forum and the guide among them.
-        "issues" => format!("{repository}/issues/new/choose"),
-        "discussions" => format!("{repository}/discussions"),
-        "releases" => format!("{repository}/releases"),
-        "discord" => manifest()["community"]["discord"].as_str()?.to_owned(),
+        "download" => format!("{root}/releases/latest"),
+        "changelog" | "releases" => format!("{root}/releases"),
+        "guide" => format!("{root}/tree/main/docs"),
+        "aiAccess" => format!("{root}/tree/main/docs/guide/settings"),
+        "issues" => format!("{root}/issues/new/choose"),
+        "discussions" | "discord" => format!("{root}/discussions"),
+        "website" => root.to_owned(),
         _ => return None,
     })
 }
@@ -1476,7 +1467,7 @@ pub fn open_sensor_driver_page(shell: &dyn ShellPort) -> Result<(), String> {
 }
 
 pub fn open_homepage(shell: &dyn ShellPort) -> Result<(), String> {
-    shell.open_url(&website_page(homepage(), revo_core::i18n::locale(), "/"))
+    shell.open_url(homepage())
 }
 
 pub fn open_repository(shell: &dyn ShellPort, repository: &str) -> Result<(), String> {
@@ -1484,11 +1475,7 @@ pub fn open_repository(shell: &dyn ShellPort, repository: &str) -> Result<(), St
 }
 
 pub fn open_download_page(shell: &dyn ShellPort) -> Result<(), String> {
-    shell.open_url(&website_page(
-        homepage(),
-        revo_core::i18n::locale(),
-        "/download/",
-    ))
+    shell.open_url(&format!("{}/releases/latest", homepage().trim_end_matches('/')))
 }
 
 pub fn open_project_page(
@@ -1506,19 +1493,11 @@ pub fn open_latest_release(shell: &dyn ShellPort, repository: &str) -> Result<()
 }
 
 pub fn open_community(shell: &dyn ShellPort) -> Result<(), String> {
-    shell.open_url(
-        manifest()["community"]["url"]
-            .as_str()
-            .expect("community URL"),
-    )
+    shell.open_url(&format!("{}/discussions", homepage().trim_end_matches('/')))
 }
 
 pub fn open_channel(shell: &dyn ShellPort) -> Result<(), String> {
-    shell.open_url(
-        manifest()["community"]["channel"]
-            .as_str()
-            .expect("channel URL"),
-    )
+    shell.open_url(&format!("{}/releases", homepage().trim_end_matches('/')))
 }
 
 pub fn open_log_dir(shell: &dyn ShellPort, app_log_dir: &Path) -> Result<(), String> {
@@ -2101,79 +2080,16 @@ mod tests {
     #[test]
     fn project_links_open_only_known_destinations() {
         let repo = "https://github.com/example/revo";
-        let page = |locale, name| project_page("https://github.com/rafathamed/REVO-TASK-MANAGER/", repo, locale, name);
-        assert_eq!(
-            page(Locale::EnUs, "changelog").as_deref(),
-            Some("https://github.com/rafathamed/REVO-TASK-MANAGER/en/changelog/")
-        );
-        assert_eq!(
-            page(Locale::ZhCn, "download").as_deref(),
-            Some("https://github.com/rafathamed/REVO-TASK-MANAGER/download/")
-        );
-        // Chinese interfaces open the Chinese guide; every other language
-        // opens the English guide.
-        for locale in [Locale::ZhCn, Locale::ZhTw] {
-            assert_eq!(
-                page(locale, "guide").as_deref(),
-                Some("https://github.com/rafathamed/REVO-TASK-MANAGER/docs/guide/")
-            );
-            assert_eq!(
-                page(locale, "aiAccess").as_deref(),
-                Some("https://github.com/rafathamed/REVO-TASK-MANAGER/docs/guide/settings/ai-access/")
-            );
-        }
-        for locale in Locale::ALL
-            .iter()
-            .copied()
-            .filter(|l| !matches!(l, Locale::ZhCn | Locale::ZhTw))
-        {
-            assert_eq!(
-                page(locale, "guide").as_deref(),
-                Some("https://github.com/rafathamed/REVO-TASK-MANAGER/en/docs/guide/")
-            );
-            assert_eq!(
-                page(locale, "aiAccess").as_deref(),
-                Some("https://github.com/rafathamed/REVO-TASK-MANAGER/en/docs/guide/settings/ai-access/")
-            );
-        }
-        for name in ["issues", "discussions", "releases"] {
-            let address = page(Locale::DeDe, name).expect("repository page");
-            assert!(address.starts_with(&format!("{repo}/")), "{address}");
-        }
-        let invite = page(Locale::ZhCn, "discord").unwrap();
-        assert!(invite.starts_with("https://discord.gg/"));
-        assert_eq!(invite, manifest()["community"]["discord"]);
-        assert_eq!(page(Locale::EnUs, "discord"), Some(invite));
-        // Nothing else, so a request cannot name an address of its own.
-        assert_eq!(page(Locale::ZhCn, "https://example.com"), None);
-        assert_eq!(page(Locale::ZhCn, ""), None);
+        let page = |locale, name| project_page("unused", repo, locale, name);
+        assert_eq!(page(Locale::EnUs, "changelog").as_deref(), Some("https://github.com/example/revo/releases"));
+        assert_eq!(page(Locale::ZhCn, "download").as_deref(), Some("https://github.com/example/revo/releases/latest"));
+        assert_eq!(page(Locale::EnUs, "guide").as_deref(), Some("https://github.com/example/revo/tree/main/docs"));
+        assert_eq!(page(Locale::EnUs, "aiAccess").as_deref(), Some("https://github.com/example/revo/tree/main/docs/guide/settings"));
+        assert_eq!(page(Locale::EnUs, "discussions").as_deref(), Some("https://github.com/example/revo/discussions"));
+        assert_eq!(page(Locale::EnUs, "discord").as_deref(), Some("https://github.com/example/revo/discussions"));
+        assert_eq!(page(Locale::EnUs, "unknown"), None);
     }
 
-    #[cfg(windows)]
-    fn own_watch_start() -> revo_core::watch::WatchAction {
-        use windows::Win32::Foundation::CloseHandle;
-        use windows::Win32::System::Threading::{
-            GetProcessTimes, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
-        };
-        let handle =
-            unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, std::process::id()) }
-                .unwrap();
-        let (mut created, mut exited, mut kernel, mut user) = Default::default();
-        unsafe { GetProcessTimes(handle, &mut created, &mut exited, &mut kernel, &mut user) }
-            .unwrap();
-        unsafe {
-            let _ = CloseHandle(handle);
-        }
-        let ticks =
-            ((u64::from(created.dwHighDateTime) << 32) | u64::from(created.dwLowDateTime)) as i64;
-        revo_core::watch::WatchAction::Start {
-            pid: std::process::id(),
-            create_time: ProcessBirthMs::from_raw(ticks / 10_000 - 11_644_473_600_000),
-            name: "watch-race-self.exe".into(),
-        }
-    }
-
-    #[cfg(windows)]
     #[test]
     fn start_watch_and_move_history_interleavings_never_write_to_old_directory() {
         use crate::sampler::WatchSlot;
