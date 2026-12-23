@@ -69,9 +69,10 @@ export function renderInstaller(metadata, paths) {
     main_binary_path: paths.binary,
     bundle_id: metadata.identifier,
     copyright: metadata.copyright,
-    license_file: paths.license,
-    notice_file: paths.notice,
-    third_party_notices_file: paths.thirdPartyNotices,
+    license_file: paths.license ?? join(root, "LICENSE"),
+    notice_file: paths.notice ?? join(root, "NOTICE.md"),
+    third_party_notices_file:
+      paths.thirdPartyNotices ?? join(root, "THIRD-PARTY-NOTICES.txt"),
     out_file: paths.output,
     arch: paths.arch ?? "x64",
     allow_downgrades: "false",

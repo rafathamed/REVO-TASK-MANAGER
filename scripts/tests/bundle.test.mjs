@@ -25,6 +25,12 @@ test("installer escapes paths and carries native updater restart flags", () => {
   assert.ok(text.includes("C:\\a $$b\\revo.exe"));
   assert.ok(text.includes('!define VERSIONWITHBUILD "1.2.3.0"'));
   assert.ok(text.includes("--revo-launch-installed $R0"));
+  assert.ok(text.includes('File "/oname=LICENSE.txt"'));
+  assert.ok(text.includes('File "/oname=NOTICE.md"'));
+  assert.ok(text.includes('File "/oname=THIRD-PARTY-NOTICES.txt"'));
+  assert.ok(text.includes('Delete "$INSTDIR\\LICENSE.txt"'));
+  assert.ok(text.includes('Delete "$INSTDIR\\NOTICE.md"'));
+  assert.ok(text.includes('Delete "$INSTDIR\\THIRD-PARTY-NOTICES.txt"'));
   assert.ok(!text.includes("WebView"));
   assert.ok(!text.includes("{{"));
 });
