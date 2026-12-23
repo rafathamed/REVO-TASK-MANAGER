@@ -1790,6 +1790,20 @@ pub fn pick_path(shell: &dyn ShellPort, folder: bool, task: Option<bool>) -> Opt
 mod tests {
     use super::*;
 
+    /// Starts observing the test process with the same identity used by the
+    /// production watch command.
+    fn own_watch_start() -> revo_core::watch::WatchAction {
+        let name = std::env::current_exe()
+            .ok()
+            .and_then(|path| path.file_name().map(|name| name.to_string_lossy().into_owned()))
+            .unwrap_or_else(|| "test-process".to_owned());
+        revo_core::watch::WatchAction::Start {
+            pid: std::process::id(),
+            create_time: ProcessBirthMs::PENDING,
+            name,
+        }
+    }
+
     fn denied() -> Result<(), ActionError> {
         Err(ActionError::AccessDenied)
     }
