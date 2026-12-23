@@ -364,6 +364,11 @@ Section Install
   ; REVO: the installer helper has copied the executable, with retry and native error logging.
   SetOutPath $INSTDIR
 
+  ; Keep the application's license and attribution notices beside the installed binary.
+  File "/oname=LICENSE.txt" "{{license_file}}"
+  File "/oname=NOTICE.md" "{{notice_file}}"
+  File "/oname=THIRD-PARTY-NOTICES.txt" "{{third_party_notices_file}}"
+
   !ifmacrodef NSIS_HOOK_PREINSTALL
     !insertmacro NSIS_HOOK_PREINSTALL
   !endif
@@ -482,6 +487,9 @@ Section Uninstall
 
   ; Delete the app directory and its content from disk
   Delete "$INSTDIR\${MAINBINARYNAME}.exe"
+  Delete "$INSTDIR\LICENSE.txt"
+  Delete "$INSTDIR\NOTICE.md"
+  Delete "$INSTDIR\THIRD-PARTY-NOTICES.txt"
   ; REVO: a new program the installer helper was still writing when it stopped.
   Delete "$INSTDIR\${MAINBINARYNAME}.exe.partial"
 
