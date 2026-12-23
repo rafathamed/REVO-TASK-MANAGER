@@ -1,0 +1,38 @@
+name: REVO Windows CI
+
+on:
+  push:
+    branches: [revo-integration]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26.15.1
+      - name: Install Rust stable
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add x86_64-pc-windows-msvc
+      - name: Activate pnpm
+        shell: pwsh
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.30.1 --activate
+      - name: Install JavaScript dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Format check
+        run: cargo fmt --all --check
+      - name: Build Windows x64 application
+        run: node scripts/build.mjs --arch x64
+      - name: Run Rust tests
+        run: cargo test --workspace
