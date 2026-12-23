@@ -2618,7 +2618,7 @@ mod tests {
             version: Some("0.8.0".into()),
             ..Default::default()
         };
-        assert!(take_up(&mut inner, found, "").withdrawn);
+        assert!(take_up(&mut inner, found, "", false).withdrawn);
         drop(inner);
         // Later checks do not wait.
         assert!(Box::pin(restored(&updates)).now_or_never().is_some());
