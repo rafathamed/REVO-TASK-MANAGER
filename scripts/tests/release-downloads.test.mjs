@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -136,23 +137,27 @@ test("the manifest's notes carry the other languages in full where they fit", as
   assert(full.releases[0].notes.includes("- Beispielhafte Änderung."));
 });
 
-test("manifest includes both x64 and arm64 platforms when --arm64 is supplied", async t => {
+test("manifest includes SHA-256 checksums for x64 and arm64 installers", async t => {
   const f = await fixture(t, "1.2.3");
-  await writeFile(join(f.root, "REVO_1.2.3_x64-setup.exe.sig"), "sig-x64\n");
-  await writeFile(join(f.root, "REVO_1.2.3_arm64-setup.exe.sig"), "sig-arm64\n");
+  const x64 = Buffer.from("REVO x64 installer fixture");
+  const arm64 = Buffer.from("REVO arm64 installer fixture");
+  await writeFile(join(f.root, "REVO_1.2.3_x64-setup.exe"), x64);
+  await writeFile(join(f.root, "REVO_1.2.3_arm64-setup.exe"), arm64);
   const out = JSON.parse(
     f.run(
       "manifest",
       "1.2.3",
       "REVO_1.2.3_x64-setup.exe",
-      "REVO_1.2.3_x64-setup.exe.sig",
       "--arm64",
       "REVO_1.2.3_arm64-setup.exe",
-      "REVO_1.2.3_arm64-setup.exe.sig",
     ),
   );
-  assert.equal(out.platforms["windows-x86_64-nsis"].signature, "sig-x64");
+  const x64Entry = out.platforms["windows-x86_64-nsis"];
+  const arm64Entry = out.platforms["windows-aarch64-nsis"];
+  assert.equal(x64Entry.sha256, createHash("sha256").update(x64).digest("hex"));
+  assert.equal(arm64Entry.sha256, createHash("sha256").update(arm64).digest("hex"));
   assert.equal(out.platforms["windows-x86_64"].url, "https://github.com/fixture/revo/releases/download/v1.2.3/REVO_1.2.3_x64-setup.exe");
-  assert.equal(out.platforms["windows-aarch64-nsis"].signature, "sig-arm64");
   assert.equal(out.platforms["windows-aarch64"].url, "https://github.com/fixture/revo/releases/download/v1.2.3/REVO_1.2.3_arm64-setup.exe");
+  assert.equal("signature" in x64Entry, false);
+  assert.equal("signature" in arm64Entry, false);
 });
