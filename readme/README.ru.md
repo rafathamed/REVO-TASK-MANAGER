@@ -25,26 +25,9 @@
 </p>
 <!-- languages:end -->
 
-<a href="https://github.com/rafathamed/REVO-TASK-MANAGER/ru/"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/website/ru-dark.svg"><img src="../docs/images/website/ru-light.svg" alt="Сайт и демо"></picture></a>
-
-[![Последняя версия](https://img.shields.io/github/v/release/rafathamed/REVO-TASK-MANAGER?include_prereleases=&sort=semver&label=%D0%9F%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D0%BD%D1%8F%D1%8F+%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=2f80ed)](https://github.com/rafathamed/REVO-TASK-MANAGER/releases)
-[![Загрузки](https://img.shields.io/github/downloads/rafathamed/REVO-TASK-MANAGER/total?label=%D0%97%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8&color=2ea44f)](https://github.com/rafathamed/REVO-TASK-MANAGER/releases)
-[![Платформа](https://img.shields.io/static/v1?label=%D0%9F%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D0%B0&message=Windows+10+%2F+11+(x64+%C2%B7+ARM64)&color=0078D4)](#system-requirements)
-[![Лицензия](https://img.shields.io/static/v1?label=%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F&message=AGPL-3.0-or-later&color=A42E2B&logo=gnu&logoColor=white)](../LICENSE)
-
-<a href="https://trendshift.io/repositories/310031?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-310031" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/310031/daily" alt="rafathamed/REVO-TASK-MANAGER | Trendshift" width="250" height="55"/></a>
-<a href="https://trendshift.io/repositories/310031?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-310031" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/310031/daily?language=Rust" alt="rafathamed/REVO-TASK-MANAGER | Trendshift Rust" width="250" height="55"/></a>
-<a href="https://upstar.dev/r/rafathamed/REVO-TASK-MANAGER"><picture><source media="(prefers-color-scheme: dark)" srcset="https://upstar.dev/badge/rafathamed/REVO-TASK-MANAGER/day/windows-dark.svg"><img alt="Upstar: #1 Riser Of The Day in Windows, December 6, 2026" src="https://upstar.dev/badge/rafathamed/REVO-TASK-MANAGER/day/windows.svg" width="250" height="55"></picture></a>
-
-<!-- sponsors:start · node scripts/sponsors.mjs -->
 <p align="center">
-  <b>Спонсоры</b> · <a href="mailto:contact@github.com/rafathamed/REVO-TASK-MANAGER">Стать спонсором</a>
   <br>
-  <a href="https://zhenapi.ai/p/revo" target="_blank" rel="sponsored noopener"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/sponsors/zhenapi-en-dark.svg"><img src="../docs/images/sponsors/zhenapi-en-light.svg" width="332" height="84" alt="ZhenAPI — Real official LLM APIs, clear pricing."></picture></a>
 </p>
-<!-- sponsors:end -->
-
-[Возможности](#features) · [Сравнение](#comparison) · [Загрузка](#download) · [Документация](#documentation) · [Сообщество](#community)
 
 </div>
 
@@ -167,13 +150,7 @@ REVO обрабатывает данные о процессах, оборудо
 | [Известные проблемы](../docs-en/known-issues.md) | Ограничения текущей версии |
 | [История изменений](../changelog/ru-RU.md) | Подробные изменения каждого выпуска |
 
-<a id="community"></a>
-
 ## 💬 Сообщество
-
-[![GitHub Discussions](https://img.shields.io/badge/GitHub-Discussions-181717?logo=github&logoColor=white)](https://github.com/rafathamed/REVO-TASK-MANAGER/discussions) [![Официальный сервер Discord](https://img.shields.io/badge/Discord-REVO-5865F2?logo=discord&logoColor=white)](https://discord.gg/DUJzvrTNDq) [![Группа QQ 453803497](https://img.shields.io/badge/QQ-453803497-12B7F5?logo=qq&logoColor=white)](https://qm.qq.com/q/97YqJAQRNK) [![Канал в Telegram @revotask](https://img.shields.io/badge/Telegram-%40revotask-26A5E4?logo=telegram&logoColor=white)](https://t.me/revotask)
-
-Вопросы по использованию можно задать в [GitHub Discussions](https://github.com/rafathamed/REVO-TASK-MANAGER/discussions/categories/q-a). На [официальном сервере Discord](https://discord.gg/DUJzvrTNDq) и в китайскоязычной группе QQ можно сообщить о проблеме, предложить функцию и пообщаться с другими пользователями. В канале в Telegram публикуются новости о выпусках и проекте. Все три ссылки также доступны в REVO в разделе **О программе** (**Войти на сервер**, **Присоединиться к группе QQ** и **Подписаться на канал**).
 
 <a id="build-from-source"></a>
 
@@ -269,3 +246,4 @@ REVO — свободное программное обеспечение под
 <br>
 <sub>REVO · Диспетчер задач для Windows · © 2026 REVO contributors</sub>
 </div>
+

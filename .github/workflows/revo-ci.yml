@@ -2,7 +2,7 @@ name: REVO Windows CI
 
 on:
   push:
-    branches: [revo-integration]
+    branches: [main, revo-integration]
   pull_request:
     branches: [main]
 
@@ -34,10 +34,16 @@ jobs:
           corepack prepare pnpm@12.30.1 --activate
       - name: Install JavaScript dependencies
         run: pnpm install --no-frozen-lockfile
+      - name: Run JavaScript lint and documentation checks
+        run: |
+          pnpm lint
+          pnpm docs:lint
+          pnpm i18n
+          pnpm test
       - name: Regenerate REVO icons
         run: node scripts/icons.mjs
       - name: Resolve Cargo metadata and lockfile
-        run: cargo metadata --format-version 1
+        run: cargo metadata --format-version 1 > $null
       - name: Apply Rust formatting
         run: cargo fmt --all
       - name: Commit generated lockfile, icons and formatting

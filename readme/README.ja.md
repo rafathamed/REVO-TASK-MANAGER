@@ -25,26 +25,9 @@
 </p>
 <!-- languages:end -->
 
-<a href="https://github.com/rafathamed/REVO-TASK-MANAGER/ja/"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/website/ja-dark.svg"><img src="../docs/images/website/ja-light.svg" alt="公式サイトとデモ"></picture></a>
-
-[![最新バージョン](https://img.shields.io/github/v/release/rafathamed/REVO-TASK-MANAGER?include_prereleases=&sort=semver&label=%E6%9C%80%E6%96%B0%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3&color=2f80ed)](https://github.com/rafathamed/REVO-TASK-MANAGER/releases)
-[![ダウンロード](https://img.shields.io/github/downloads/rafathamed/REVO-TASK-MANAGER/total?label=%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89&color=2ea44f)](https://github.com/rafathamed/REVO-TASK-MANAGER/releases)
-[![動作環境](https://img.shields.io/static/v1?label=%E5%8B%95%E4%BD%9C%E7%92%B0%E5%A2%83&message=Windows+10+%2F+11+(x64+%C2%B7+ARM64)&color=0078D4)](#system-requirements)
-[![ライセンス](https://img.shields.io/static/v1?label=%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9&message=AGPL-3.0-or-later&color=A42E2B&logo=gnu&logoColor=white)](../LICENSE)
-
-<a href="https://trendshift.io/repositories/310031?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-310031" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/310031/daily" alt="rafathamed/REVO-TASK-MANAGER | Trendshift" width="250" height="55"/></a>
-<a href="https://trendshift.io/repositories/310031?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-310031" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/310031/daily?language=Rust" alt="rafathamed/REVO-TASK-MANAGER | Trendshift Rust" width="250" height="55"/></a>
-<a href="https://upstar.dev/r/rafathamed/REVO-TASK-MANAGER"><picture><source media="(prefers-color-scheme: dark)" srcset="https://upstar.dev/badge/rafathamed/REVO-TASK-MANAGER/day/windows-dark.svg"><img alt="Upstar: #1 Riser Of The Day in Windows, December 6, 2026" src="https://upstar.dev/badge/rafathamed/REVO-TASK-MANAGER/day/windows.svg" width="250" height="55"></picture></a>
-
-<!-- sponsors:start · node scripts/sponsors.mjs -->
 <p align="center">
-  <b>スポンサー</b> · <a href="mailto:contact@github.com/rafathamed/REVO-TASK-MANAGER">スポンサーになる</a>
   <br>
-  <a href="https://zhenapi.ai/p/revo" target="_blank" rel="sponsored noopener"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/sponsors/zhenapi-en-dark.svg"><img src="../docs/images/sponsors/zhenapi-en-light.svg" width="332" height="84" alt="ZhenAPI — Real official LLM APIs, clear pricing."></picture></a>
 </p>
-<!-- sponsors:end -->
-
-[機能](#features) · [比較](#comparison) · [ダウンロード](#download) · [ドキュメント](#documentation) · [コミュニティ](#community)
 
 </div>
 
@@ -167,14 +150,6 @@ REVO はプロセス、ハードウェア、ネットワーク接続、リソー
 | [既知の問題](../docs-en/known-issues.md) | 現行バージョンの制限事項 |
 | [更新履歴](../changelog/ja-JP.md) | 各バージョンの詳細な変更内容 |
 
-<a id="community"></a>
-
-## 💬 コミュニティ
-
-[![GitHub Discussions](https://img.shields.io/badge/GitHub-Discussions-181717?logo=github&logoColor=white)](https://github.com/rafathamed/REVO-TASK-MANAGER/discussions) [![公式 Discord サーバー](https://img.shields.io/badge/Discord-REVO-5865F2?logo=discord&logoColor=white)](https://discord.gg/DUJzvrTNDq) [![QQ グループ 453803497](https://img.shields.io/badge/QQ-453803497-12B7F5?logo=qq&logoColor=white)](https://qm.qq.com/q/97YqJAQRNK) [![Telegram チャンネル @revotask](https://img.shields.io/badge/Telegram-%40revotask-26A5E4?logo=telegram&logoColor=white)](https://t.me/revotask)
-
-使い方に関する質問は [GitHub Discussions](https://github.com/rafathamed/REVO-TASK-MANAGER/discussions/categories/q-a) で受け付けています。[公式 Discord サーバー](https://discord.gg/DUJzvrTNDq)や中国語の QQ グループで、不具合の報告、機能の提案、利用者同士の交流ができます。Telegram チャンネルでは、新しいバージョンやプロジェクトの最新情報を配信しています。いずれも REVO の **バージョン情報**（**サーバーに参加**、**QQ グループに参加**、**チャンネルに参加**）からも開けます。
-
 <a id="build-from-source"></a>
 
 ## 🔧 ソースからのビルド
@@ -227,8 +202,6 @@ REVO は次のオープンソース プロジェクトを利用しています�
 
 第三者コンポーネントとライセンス表記の全一覧は [THIRD-PARTY-NOTICES.txt](../THIRD-PARTY-NOTICES.txt) にあります。
 
-[LINUX DO](https://linux.do/) コミュニティの支援に感謝します。
-
 <!-- supporters:start · node scripts/supporters.mjs -->
 <p align="center">
   <a href="https://github.com/bronyaicu" target="_blank" rel="noopener"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/supporters/bronyaicu-ja-dark.svg"><img src="../docs/images/supporters/bronyaicu-ja-light.svg" width="720" alt="プロジェクト支援 &amp; スペシャルサンクス：bronyaicu"></picture></a>
@@ -269,3 +242,4 @@ REVO は、[GNU Affero General Public License](../LICENSE) バージョン 3、�
 <br>
 <sub>REVO · Windows 用タスク マネージャー · © 2026 REVO contributors</sub>
 </div>
+

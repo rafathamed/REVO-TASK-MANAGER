@@ -27,6 +27,8 @@ Primary build command:
 
     node scripts/build.mjs --arch x64
 
+See NETWORK_AUDIT.md for the network review and its validation limits.
+
 ## Legal notices
 
 See LICENSE, THIRD-PARTY-NOTICES.txt, and NOTICE.md.

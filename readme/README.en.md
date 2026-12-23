@@ -25,26 +25,9 @@
 </p>
 <!-- languages:end -->
 
-<a href="https://github.com/rafathamed/REVO-TASK-MANAGER/en/"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/website/en-dark.svg"><img src="../docs/images/website/en-light.svg" alt="Website &amp; Live Demo"></picture></a>
-
-[![Latest release](https://img.shields.io/github/v/release/rafathamed/REVO-TASK-MANAGER?include_prereleases&sort=semver&label=release&color=2f80ed)](https://github.com/rafathamed/REVO-TASK-MANAGER/releases)
-[![Downloads](https://img.shields.io/github/downloads/rafathamed/REVO-TASK-MANAGER/total?label=downloads&color=2ea44f)](https://github.com/rafathamed/REVO-TASK-MANAGER/releases)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20(x64%20%C2%B7%20ARM64)-0078D4)](#-system-requirements)
-[![License](https://img.shields.io/badge/license-AGPL--3.0--or--later-A42E2B?logo=gnu&logoColor=white)](../LICENSE)
-
-<a href="https://trendshift.io/repositories/310031?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-310031" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/310031/daily" alt="rafathamed/REVO-TASK-MANAGER | Trendshift" width="250" height="55"/></a>
-<a href="https://trendshift.io/repositories/310031?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-310031" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/310031/daily?language=Rust" alt="rafathamed/REVO-TASK-MANAGER | Trendshift Rust" width="250" height="55"/></a>
-<a href="https://upstar.dev/r/rafathamed/REVO-TASK-MANAGER"><picture><source media="(prefers-color-scheme: dark)" srcset="https://upstar.dev/badge/rafathamed/REVO-TASK-MANAGER/day/windows-dark.svg"><img alt="Upstar: #1 Riser Of The Day in Windows, December 6, 2026" src="https://upstar.dev/badge/rafathamed/REVO-TASK-MANAGER/day/windows.svg" width="250" height="55"></picture></a>
-
-<!-- sponsors:start · node scripts/sponsors.mjs -->
 <p align="center">
-  <b>Sponsors</b> · <a href="mailto:contact@github.com/rafathamed/REVO-TASK-MANAGER">Become a sponsor</a>
   <br>
-  <a href="https://zhenapi.ai/p/revo" target="_blank" rel="sponsored noopener"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/sponsors/zhenapi-en-dark.svg"><img src="../docs/images/sponsors/zhenapi-en-light.svg" width="332" height="84" alt="ZhenAPI — Real official LLM APIs, clear pricing."></picture></a>
 </p>
-<!-- sponsors:end -->
-
-[Features](#-features) · [Comparison](#-comparison-with-windows-task-manager) · [Download](#-download) · [Documentation](#-documentation) · [Community](#-community)
 
 </div>
 
@@ -155,12 +138,6 @@ Official documentation is available in English (`docs-en/`) and Chinese (`docs/`
 | [Known issues](../docs-en/known-issues.md) | Known limitations of the current version |
 | [Changelog](../changelog/en-US.md) | Detailed changes in each release |
 
-## 💬 Community
-
-[![GitHub Discussions](https://img.shields.io/badge/GitHub-Discussions-181717?logo=github&logoColor=white)](https://github.com/rafathamed/REVO-TASK-MANAGER/discussions) [![Official Discord server](https://img.shields.io/badge/Discord-REVO-5865F2?logo=discord&logoColor=white)](https://discord.gg/DUJzvrTNDq) [![QQ group 453803497](https://img.shields.io/badge/QQ%20group-453803497-12B7F5?logo=qq&logoColor=white)](https://qm.qq.com/q/97YqJAQRNK) [![Telegram channel @revotask](https://img.shields.io/badge/Telegram-%40revotask-26A5E4?logo=telegram&logoColor=white)](https://t.me/revotask)
-
-Ask usage questions in [GitHub Discussions](https://github.com/rafathamed/REVO-TASK-MANAGER/discussions/categories/q-a). Join the [official Discord server](https://discord.gg/DUJzvrTNDq) or the Chinese-speaking QQ group to report problems, suggest features, or share experiences with other users. The Telegram channel posts release updates and project news. All three are also accessible from REVO under About (Join server, Join QQ group, and Join channel).
-
 ## 🔧 Build from source
 
 Prerequisites:
@@ -205,8 +182,6 @@ REVO is built upon the following open-source projects, with sincere thanks:
 
 All third-party components and their license notices are listed in [THIRD-PARTY-NOTICES.txt](../THIRD-PARTY-NOTICES.txt).
 
-Thanks to the [LINUX DO](https://linux.do/) community for its support.
-
 <!-- supporters:start · node scripts/supporters.mjs -->
 <p align="center">
   <a href="https://github.com/bronyaicu" target="_blank" rel="noopener"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/supporters/bronyaicu-en-dark.svg"><img src="../docs/images/supporters/bronyaicu-en-light.svg" width="720" alt="Project support &amp; special thanks: bronyaicu"></picture></a>
@@ -243,3 +218,4 @@ REVO is free software, released under the [GNU Affero General Public License](..
 <br>
 <sub>REVO · Task manager for Windows · © 2026 REVO contributors</sub>
 </div>
+

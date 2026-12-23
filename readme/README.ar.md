@@ -25,26 +25,9 @@
 </p>
 <!-- languages:end -->
 
-<a href="https://github.com/rafathamed/REVO-TASK-MANAGER/en/"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/website/ar-dark.svg"><img src="../docs/images/website/ar-light.svg" alt="الموقع الرسمي والتجربة المباشرة"></picture></a>
-
-[![أحدث إصدار](https://img.shields.io/github/v/release/rafathamed/REVO-TASK-MANAGER?include_prereleases&sort=semver&label=release&color=2f80ed)](https://github.com/rafathamed/REVO-TASK-MANAGER/releases)
-[![التنزيلات](https://img.shields.io/github/downloads/rafathamed/REVO-TASK-MANAGER/total?label=downloads&color=2ea44f)](https://github.com/rafathamed/REVO-TASK-MANAGER/releases)
-[![المنصة](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20(x64%20%C2%B7%20ARM64)-0078D4)](#system-requirements)
-[![الترخيص](https://img.shields.io/badge/license-AGPL--3.0--or--later-A42E2B?logo=gnu&logoColor=white)](../LICENSE)
-
-<a href="https://trendshift.io/repositories/310031?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-310031" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/310031/daily" alt="rafathamed/REVO-TASK-MANAGER | Trendshift" width="250" height="55"/></a>
-<a href="https://trendshift.io/repositories/310031?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-310031" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/310031/daily?language=Rust" alt="rafathamed/REVO-TASK-MANAGER | Trendshift Rust" width="250" height="55"/></a>
-<a href="https://upstar.dev/r/rafathamed/REVO-TASK-MANAGER"><picture><source media="(prefers-color-scheme: dark)" srcset="https://upstar.dev/badge/rafathamed/REVO-TASK-MANAGER/day/windows-dark.svg"><img alt="Upstar: #1 Riser Of The Day in Windows, December 6, 2026" src="https://upstar.dev/badge/rafathamed/REVO-TASK-MANAGER/day/windows.svg" width="250" height="55"></picture></a>
-
-<!-- sponsors:start · node scripts/sponsors.mjs -->
 <p align="center">
-  <b>الرعاة</b> · <a href="mailto:contact@github.com/rafathamed/REVO-TASK-MANAGER">كن راعيًا</a>
   <br>
-  <a href="https://zhenapi.ai/p/revo" target="_blank" rel="sponsored noopener"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/sponsors/zhenapi-en-dark.svg"><img src="../docs/images/sponsors/zhenapi-en-light.svg" width="332" height="84" alt="ZhenAPI — Real official LLM APIs, clear pricing."></picture></a>
 </p>
-<!-- sponsors:end -->
-
-[الميزات](#features) · [المقارنة](#comparison) · [التنزيل](#download) · [التوثيق](#documentation) · [المجتمع](#community)
 
 </div>
 
@@ -169,13 +152,7 @@
 | [المشكلات المعروفة](../docs-en/known-issues.md) | القيود المعروفة في الإصدار الحالي |
 | [سجل التغييرات](../changelog/ar-SA.md) | التغييرات التفصيلية في كل إصدار |
 
-<a id="community"></a>
-
 ## 💬 المجتمع
-
-[![GitHub Discussions](https://img.shields.io/badge/GitHub-Discussions-181717?logo=github&logoColor=white)](https://github.com/rafathamed/REVO-TASK-MANAGER/discussions) [![خادم Discord الرسمي](https://img.shields.io/badge/Discord-REVO-5865F2?logo=discord&logoColor=white)](https://discord.gg/DUJzvrTNDq) [![مجموعة QQ ‏453803497](https://img.shields.io/badge/QQ%20group-453803497-12B7F5?logo=qq&logoColor=white)](https://qm.qq.com/q/97YqJAQRNK) [![قناة Telegram ‏@revotask](https://img.shields.io/badge/Telegram-%40revotask-26A5E4?logo=telegram&logoColor=white)](https://t.me/revotask)
-
-يمكنك طرح أسئلة الاستخدام في [GitHub Discussions](https://github.com/rafathamed/REVO-TASK-MANAGER/discussions/categories/q-a). كما يمكنك الانضمام إلى [خادم Discord الرسمي](https://discord.gg/DUJzvrTNDq) أو مجموعة QQ الناطقة بالصينية للإبلاغ عن المشكلات واقتراح الميزات وتبادل الخبرات مع المستخدمين الآخرين، ومتابعة قناة Telegram لأخبار الإصدارات والمشروع. ويمكن الوصول إلى الروابط الثلاثة أيضًا من داخل REVO عبر صفحة **حول** (**الانضمام إلى الخادم**، و**الانضمام إلى مجموعة QQ**، و**الانضمام إلى القناة**).
 
 <a id="build-from-source"></a>
 
@@ -271,3 +248,4 @@ REVO برنامج حر، صادر بموجب [رخصة جنو العمومية �
 <br>
 <sub>REVO · مدير مهام لنظام Windows · © 2026 مساهمو REVO</sub>
 </div>
+

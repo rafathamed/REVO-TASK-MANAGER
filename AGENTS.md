@@ -20,7 +20,7 @@
 
 - Never commit secrets, signing keys, passwords, tokens, or private certificates.
 - Never request or expose the user's private signing key. Only the public key may be committed.
-- Do not replace the embedded update public key without explicit owner approval.
+- Do not replace a configured update public key without explicit owner approval; the initial REVO key must be generated and controlled by the owner.
 - Release artifacts must be signed with REVO-owned keys; never reuse upstream signing keys.
 - Do not publish or push version tags/releases without an explicit user request.
 - Do not remove required license, copyright, attribution, or source-disclosure notices.

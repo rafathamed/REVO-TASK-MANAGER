@@ -25,26 +25,9 @@
 </p>
 <!-- languages:end -->
 
-<a href="https://github.com/rafathamed/REVO-TASK-MANAGER/zh-TW/"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/website/zh-TW-dark.svg"><img src="../docs/images/website/zh-TW-light.svg" alt="官網與線上體驗"></picture></a>
-
-[![最新版本](https://img.shields.io/github/v/release/rafathamed/REVO-TASK-MANAGER?include_prereleases&sort=semver&label=Release&color=2f80ed)](https://github.com/rafathamed/REVO-TASK-MANAGER/releases)
-[![下載次數](https://img.shields.io/github/downloads/rafathamed/REVO-TASK-MANAGER/total?label=Downloads&color=2ea44f)](https://github.com/rafathamed/REVO-TASK-MANAGER/releases)
-[![平台](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64%20%C2%B7%20ARM64)-0078D4)](#system-requirements)
-[![授權條款](https://img.shields.io/badge/License-AGPL--3.0--or--later-A42E2B?logo=gnu&logoColor=white)](../LICENSE)
-
-<a href="https://trendshift.io/repositories/310031?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-310031" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/310031/daily" alt="rafathamed/REVO-TASK-MANAGER | Trendshift" width="250" height="55"/></a>
-<a href="https://trendshift.io/repositories/310031?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-310031" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/310031/daily?language=Rust" alt="rafathamed/REVO-TASK-MANAGER | Trendshift Rust" width="250" height="55"/></a>
-<a href="https://upstar.dev/r/rafathamed/REVO-TASK-MANAGER"><picture><source media="(prefers-color-scheme: dark)" srcset="https://upstar.dev/badge/rafathamed/REVO-TASK-MANAGER/day/windows-dark.svg"><img alt="Upstar: #1 Riser Of The Day in Windows, December 6, 2026" src="https://upstar.dev/badge/rafathamed/REVO-TASK-MANAGER/day/windows.svg" width="250" height="55"></picture></a>
-
-<!-- sponsors:start · node scripts/sponsors.mjs -->
 <p align="center">
-  <b>贊助商</b> · <a href="mailto:contact@github.com/rafathamed/REVO-TASK-MANAGER">成為贊助商</a>
   <br>
-  <a href="https://zhenapi.ai/p/revo" target="_blank" rel="sponsored noopener"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/sponsors/zhenapi-en-dark.svg"><img src="../docs/images/sponsors/zhenapi-en-light.svg" width="332" height="84" alt="ZhenAPI — Real official LLM APIs, clear pricing."></picture></a>
 </p>
-<!-- sponsors:end -->
-
-[功能](#features) · [比較](#comparison) · [下載](#download) · [文件](#documentation) · [交流與意見反應](#community)
 
 </div>
 
@@ -166,13 +149,7 @@ REVO 在本機處理處理程序、硬體、網路連線與資源使用資料。
 | [已知問題](../docs/known-issues.md) | 目前版本的已知限制 |
 | [更新記錄](../changelog/zh-TW.md) | 歷次版本的詳細變更 |
 
-<a id="community"></a>
-
 ## 💬 交流與意見反應
-
-[![GitHub 討論區](https://img.shields.io/badge/GitHub-%E8%A8%8E%E8%AB%96%E5%8D%80-181717?logo=github&logoColor=white)](https://github.com/rafathamed/REVO-TASK-MANAGER/discussions) [![官方 Discord 伺服器](https://img.shields.io/badge/Discord-REVO-5865F2?logo=discord&logoColor=white)](https://discord.gg/DUJzvrTNDq) [![QQ 群組 453803497](https://img.shields.io/badge/QQ-453803497-12B7F5?logo=qq&logoColor=white)](https://qm.qq.com/q/97YqJAQRNK) [![Telegram 頻道 @revotask](https://img.shields.io/badge/Telegram-%40revotask-26A5E4?logo=telegram&logoColor=white)](https://t.me/revotask)
-
-使用問題可在 [GitHub 討論區](https://github.com/rafathamed/REVO-TASK-MANAGER/discussions/categories/q-a)提問。也歡迎加入[官方 Discord 伺服器](https://discord.gg/DUJzvrTNDq)或 QQ 群組回報問題、提出建議與交流使用心得，或加入 Telegram 頻道取得版本更新與專案動態。這三個入口也可在應用程式的「關於」頁（加入伺服器、加入 QQ 群、加入頻道）開啟。
 
 <a id="build-from-source"></a>
 
@@ -258,3 +235,4 @@ REVO 為自由軟體，依據 [GNU Affero General Public License](../LICENSE) �
 <br>
 <sub>REVO · Windows 工作管理員 · © 2026 REVO contributors</sub>
 </div>
+

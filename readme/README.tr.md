@@ -25,26 +25,9 @@
 </p>
 <!-- languages:end -->
 
-<a href="https://github.com/rafathamed/REVO-TASK-MANAGER/tr/"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/website/tr-dark.svg"><img src="../docs/images/website/tr-light.svg" alt="Web sitesi ve canlı demo"></picture></a>
-
-[![Son sürüm](https://img.shields.io/github/v/release/rafathamed/REVO-TASK-MANAGER?include_prereleases&sort=semver&label=s%C3%BCr%C3%BCm&color=2f80ed)](https://github.com/rafathamed/REVO-TASK-MANAGER/releases)
-[![İndirmeler](https://img.shields.io/github/downloads/rafathamed/REVO-TASK-MANAGER/total?label=indirmeler&color=2ea44f)](https://github.com/rafathamed/REVO-TASK-MANAGER/releases)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20(x64%20%C2%B7%20ARM64)-0078D4)](#system-requirements)
-[![Lisans](https://img.shields.io/badge/license-AGPL--3.0--or--later-A42E2B?logo=gnu&logoColor=white)](../LICENSE)
-
-<a href="https://trendshift.io/repositories/310031?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-310031" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/310031/daily" alt="rafathamed/REVO-TASK-MANAGER | Trendshift" width="250" height="55"/></a>
-<a href="https://trendshift.io/repositories/310031?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-310031" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/310031/daily?language=Rust" alt="rafathamed/REVO-TASK-MANAGER | Trendshift Rust" width="250" height="55"/></a>
-<a href="https://upstar.dev/r/rafathamed/REVO-TASK-MANAGER"><picture><source media="(prefers-color-scheme: dark)" srcset="https://upstar.dev/badge/rafathamed/REVO-TASK-MANAGER/day/windows-dark.svg"><img alt="Upstar: #1 Riser Of The Day in Windows, December 6, 2026" src="https://upstar.dev/badge/rafathamed/REVO-TASK-MANAGER/day/windows.svg" width="250" height="55"></picture></a>
-
-<!-- sponsors:start · node scripts/sponsors.mjs -->
 <p align="center">
-  <b>Sponsorlar</b> · <a href="mailto:contact@github.com/rafathamed/REVO-TASK-MANAGER">Sponsor olun</a>
   <br>
-  <a href="https://zhenapi.ai/p/revo" target="_blank" rel="sponsored noopener"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/sponsors/zhenapi-en-dark.svg"><img src="../docs/images/sponsors/zhenapi-en-light.svg" width="332" height="84" alt="ZhenAPI — Real official LLM APIs, clear pricing."></picture></a>
 </p>
-<!-- sponsors:end -->
-
-[Özellikler](#features) · [Karşılaştırma](#comparison) · [İndir](#download) · [Belgeler](#documentation) · [Topluluk](#community)
 
 </div>
 
@@ -167,14 +150,6 @@ Resmî belgeler İngilizce (`docs-en/`) ve Çince (`docs/`) olarak sunulmaktadı
 | [Bilinen sorunlar](../docs-en/known-issues.md) | Mevcut sürümün bilinen sınırlamaları (İngilizce) |
 | [Değişiklik günlüğü](../changelog/tr-TR.md) | Her sürümdeki ayrıntılı değişiklikler |
 
-<a id="community"></a>
-
-## 💬 Topluluk
-
-[![GitHub Discussions](https://img.shields.io/badge/GitHub-Discussions-181717?logo=github&logoColor=white)](https://github.com/rafathamed/REVO-TASK-MANAGER/discussions) [![Resmî Discord sunucusu](https://img.shields.io/badge/Discord-REVO-5865F2?logo=discord&logoColor=white)](https://discord.gg/DUJzvrTNDq) [![QQ grubu 453803497](https://img.shields.io/badge/QQ%20grubu-453803497-12B7F5?logo=qq&logoColor=white)](https://qm.qq.com/q/97YqJAQRNK) [![Telegram kanalı @revotask](https://img.shields.io/badge/Telegram-%40revotask-26A5E4?logo=telegram&logoColor=white)](https://t.me/revotask)
-
-Kullanım sorularınızı [GitHub Discussions](https://github.com/rafathamed/REVO-TASK-MANAGER/discussions/categories/q-a) üzerinden sorabilirsiniz. Sorun bildirmek, özellik önermek veya diğer kullanıcılarla deneyim paylaşmak için [resmî Discord sunucusuna](https://discord.gg/DUJzvrTNDq) ya da Çince konuşulan QQ grubuna katılabilirsiniz. Telegram kanalı sürüm güncellemelerini ve proje haberlerini paylaşır. Üçüne de REVO içinden **Hakkında** sayfasından (**Sunucuya katıl**, **QQ grubuna katıl** ve **Kanala katıl**) ulaşabilirsiniz.
-
 <a id="build-from-source"></a>
 
 ## 🔧 Kaynaktan derle
@@ -263,3 +238,4 @@ REVO, [GNU Affero Genel Kamu Lisansı](../LICENSE) sürüm 3 veya (isteğinize b
 <br>
 <sub>REVO · Windows için görev yöneticisi · © 2026 REVO contributors</sub>
 </div>
+
