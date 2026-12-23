@@ -816,9 +816,7 @@ mod tests {
         );
         assert_eq!(
             page(Locale::EnUs, "aiAccess").as_deref(),
-            Some(
-                "https://github.com/rafathamed/REVO-TASK-MANAGER/tree/main/docs/guide/settings"
-            )
+            Some("https://github.com/rafathamed/REVO-TASK-MANAGER/tree/main/docs/guide/settings")
         );
         for name in ["issues", "discussions", "releases"] {
             let address = page(Locale::DeDe, name).expect("repository page");
