@@ -1,5 +1,5 @@
-//! Immutable upstream package, downloaded only by the explicit UAC helper.
-//! Whole-file SHA-256 also covers bytes outside Authenticode's signed ranges.
+//! Pinned PawnIO package metadata and local installer verification.
+//! REVO intentionally does not download the external driver package.
 
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Seek};
@@ -173,10 +173,6 @@ mod tests {
             assert!(check_bytes(&vec![0; expected.size as usize], expected).is_err());
             assert_eq!(expected.sha256.len(), 64);
             assert!(expected.size < 16 * 1024 * 1024);
-            assert_eq!(
-                reqwest::Url::parse(&expected.url).unwrap().host_str(),
-                Some("github.com")
-            );
         }
     }
 }
