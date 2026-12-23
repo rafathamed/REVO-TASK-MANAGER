@@ -61,7 +61,7 @@ The dialog shows what changed between the current and new versions, the installe
 
 When spanning multiple versions, a summary bar above the list totals each category; the latest version starts expanded while others can be toggled individually or with **Expand all** and **Collapse all**. In the post-update What's new dialog, every version starts expanded. Release notes appear in the active display language, falling back from Traditional Chinese to Simplified Chinese and from other languages to English when a translation is missing.
 
-The release notes end with **View the full changelog on the website**, which opens the website's changelog page in the UI language, listing the changes in every version.
+The release notes include a link to the REVO GitHub Releases page, where users can review all published versions.
 
 ## Checking for updates from the About page
 

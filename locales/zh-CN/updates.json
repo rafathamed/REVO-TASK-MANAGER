@@ -58,5 +58,6 @@
   "notification": {
     "ready": "更新已下载并通过签名校验。单击查看更新内容并安装。",
     "available": "免安装版需从发布页下载新版本。单击查看更新内容。"
-  }
+  },
+  "website": "前往 GitHub Releases 查看全部更新日志"
 }

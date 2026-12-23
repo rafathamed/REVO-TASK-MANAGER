@@ -61,5 +61,6 @@
   "notification": {
     "ready": "Das Update wurde heruntergeladen und seine Signatur geprüft. Klicken Sie, um die Neuerungen zu sehen und es zu installieren.",
     "available": "Die portable Version wird aktualisiert, indem Sie die neue Version von der Release-Seite herunterladen. Klicken Sie, um die Neuerungen zu sehen."
-  }
+  },
+  "website": "Alle Änderungen auf GitHub Releases anzeigen"
 }

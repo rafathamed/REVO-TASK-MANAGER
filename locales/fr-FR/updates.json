@@ -62,5 +62,6 @@
   "notification": {
     "ready": "La mise à jour a été téléchargée et sa signature vérifiée. Cliquez pour voir les nouveautés et l’installer.",
     "available": "La version portable se met à jour en téléchargeant la nouvelle version depuis la page de publication. Cliquez pour voir les nouveautés."
-  }
+  },
+  "website": "Voir toutes les modifications sur GitHub Releases"
 }

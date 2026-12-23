@@ -61,5 +61,6 @@
   "notification": {
     "ready": "Güncelleme indirildi ve imzası doğrulandı. Yenilikleri görmek ve yüklemek için tıklayın.",
     "available": "Taşınabilir sürüm, yeni sürüm sürüm sayfasından indirilerek güncellenir. Yenilikleri görmek için tıklayın."
-  }
+  },
+  "website": "GitHub Releases'te tüm değişiklik günlüğünü görüntüle"
 }

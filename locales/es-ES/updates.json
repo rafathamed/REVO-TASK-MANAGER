@@ -62,5 +62,6 @@
   "notification": {
     "ready": "La actualización se ha descargado y su firma se ha verificado. Haga clic para ver las novedades e instalarla.",
     "available": "La versión portátil se actualiza descargando la nueva versión desde la página de lanzamiento. Haga clic para ver las novedades."
-  }
+  },
+  "website": "Ver todos los cambios en GitHub Releases"
 }
