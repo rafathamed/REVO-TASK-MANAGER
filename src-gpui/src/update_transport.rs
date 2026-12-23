@@ -66,7 +66,7 @@ impl PlatformEntry {
             .to_owned();
         let url = Url::parse(platform["url"].as_str().ok_or(Error::ReleaseNotFound)?)
             .map_err(|_| Error::ReleaseNotFound)?;
-        if url.scheme() != "https" {
+        if url.scheme() != "https" || !is_github_host(url.host_str().unwrap_or_default()) {
             return Err(Error::ReleaseNotFound);
         }
         Ok(Self {
@@ -76,20 +76,24 @@ impl PlatformEntry {
         })
     }
 }
+fn is_github_host(host: &str) -> bool {
+    host == "github.com"
+        || host == "api.github.com"
+        || host == "githubusercontent.com"
+        || host.ends_with(".githubusercontent.com")
+}
+
 fn client(timeout: Duration) -> Result<reqwest::Client, Error> {
     // Feeds and installers are https; a redirect must not drop to plain http.
     Ok(reqwest::Client::builder()
         .https_only(true)
+        .no_proxy()
         .redirect(reqwest::redirect::Policy::custom(|attempt| {
             if attempt.previous().len() >= 5 {
                 return attempt.error("GitHub redirect limit");
             }
             let host = attempt.url().host_str().unwrap_or_default();
-            let github_host = host == "github.com"
-                || host == "api.github.com"
-                || host == "githubusercontent.com"
-                || host.ends_with(".githubusercontent.com");
-            if attempt.url().scheme() == "https" && github_host {
+            if attempt.url().scheme() == "https" && is_github_host(host) {
                 attempt.follow()
             } else {
                 attempt.error("update redirect left GitHub")
@@ -110,6 +114,9 @@ pub fn not_found(error: &Error) -> bool {
 
 /// The body at `url`, up to `limit` bytes; `None` for an empty answer (204).
 pub async fn fetch(url: Url, timeout: Duration, limit: usize) -> Result<Option<Vec<u8>>, Error> {
+    if url.scheme() != "https" || !is_github_host(url.host_str().unwrap_or_default()) {
+        return Err(Error::ReleaseNotFound);
+    }
     let response = client(timeout)?.get(url).send().await?;
     if response.status() == reqwest::StatusCode::NO_CONTENT {
         return Ok(None);
@@ -382,6 +389,27 @@ mod tests {
                 )
                 .is_err()
             );
+        }
+    }
+}
+
+
+#[cfg(test)]
+mod revo_network_policy_tests {
+    use super::is_github_host;
+
+    #[test]
+    fn update_hosts_are_restricted_to_github() {
+        for host in [
+            "github.com",
+            "api.github.com",
+            "release-assets.githubusercontent.com",
+            "objects.githubusercontent.com",
+        ] {
+            assert!(is_github_host(host), "{host}");
+        }
+        for host in ["example.com", "gh-proxy.com", "argustask.com", "evilgithub.com"] {
+            assert!(!is_github_host(host), "{host}");
         }
     }
 }
