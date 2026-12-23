@@ -1097,6 +1097,17 @@ async fn check_once(app: &Host, generation: u64, download_requested: bool) {
     if !download {
         return;
     }
+    // Once the user has agreed to download, show progress and prevent
+    // duplicate requests. A channel change can still invalidate this pass.
+    let started = update_found(app, generation, |inner| {
+        inner.status.state = UpdatePhase::Downloading;
+        inner.status.received = 0;
+        inner.status.total = None;
+        inner.status.error = None;
+    });
+    if !started {
+        return;
+    }
 
     let original = &update.download_url;
     failures.clear();
@@ -2442,6 +2453,19 @@ mod tests {
         inner.request_download();
         assert_eq!(inner.end_check(first), Some((first, true)));
         assert_eq!(inner.end_check(first), None);
+    }
+
+    #[test]
+    fn a_failed_download_leaves_the_release_available_for_retry() {
+        let mut inner = Inner::new(UpdateStatus {
+            state: UpdatePhase::Downloading,
+            version: Some("1.0.0".into()),
+            ..Default::default()
+        });
+        download_failed(&mut inner, None, "network failed".into());
+        assert_eq!(inner.status.state, UpdatePhase::Available);
+        assert_eq!(inner.status.version.as_deref(), Some("1.0.0"));
+        assert_eq!(inner.status.error.as_deref(), Some("network failed"));
     }
 
 
