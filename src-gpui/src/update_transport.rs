@@ -83,7 +83,14 @@ pub(crate) fn verify_sha256(data: &[u8], expected: &str) -> bool {
 }
 
 pub(crate) fn sha256_hex(data: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(data))
+    use std::fmt::Write as _;
+
+    let digest = Sha256::digest(data);
+    let mut output = String::with_capacity(64);
+    for byte in digest {
+        write!(&mut output, "{byte:02x}").expect("writing to a String cannot fail");
+    }
+    output
 }
 
 fn is_github_host(host: &str) -> bool {
