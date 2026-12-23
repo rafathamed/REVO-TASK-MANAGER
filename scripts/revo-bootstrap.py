@@ -119,7 +119,7 @@ def patch_runtime_network() -> None:
     updater_path = ROOT / "src-gpui" / "src" / "updater.rs"
     text = updater_path.read_text(encoding="utf-8")
     start = text.find("fn sources(")
-    end = text.find("\n}\n\n/// url", start)
+    end = text.find("\n}\n\n///", start)
     if start < 0 or end < 0:
         raise RuntimeError("Could not locate updater source routing function")
     replacement = (
