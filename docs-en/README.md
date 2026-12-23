@@ -53,7 +53,6 @@ For the project overview and download links, see the [English README](../readme/
 - [Environment variables](development/environment.md): `REVO_*` variables for rendering diagnostics, window probe, test instances, and builds
 - [Internationalization](development/i18n.md): locale files, usage, checks, adding languages, and glossary
 - [Commits and releases](development/release.md): CI, commit conventions, versioning, release steps, and update channels
-- [Website and release mirror](development/website.md): site build, release mirror, deployment, and distribution manifest
 - [Windows code signing](development/signing.md): Authenticode configuration, runtime copies and release verification
 - [Dependencies and security maintenance](development/security.md): toolchain and dependencies, security boundaries, and migrating unmaintained dependencies
 - [Documentation style guide](development/docs-style.md): document categories, structure, writing style, formatting, and linting
