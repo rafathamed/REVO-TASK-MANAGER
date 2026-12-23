@@ -41,8 +41,8 @@ use crate::settings::{UpdateChannel, UpdateRoute};
 
 /// The upstream repository and its official release distribution hosts.
 pub(crate) const REPO: &str = "https://github.com/rafathamed/REVO-TASK-MANAGER";
-const OFFICIAL_FEEDS: &str = "https://update.github.com/rafathamed/REVO-TASK-MANAGER";
-const OFFICIAL_DOWNLOADS: &str = "https://dl.github.com/rafathamed/REVO-TASK-MANAGER";
+const OFFICIAL_FEEDS: &str = "https://github.com/rafathamed/REVO-TASK-MANAGER/releases/latest/download";
+const OFFICIAL_DOWNLOADS: &str = "https://github.com/rafathamed/REVO-TASK-MANAGER/releases/download";
 /// Public GitHub proxies that served release downloads byte for byte when
 /// they were picked (2026-10). They come and go; users can enter their own.
 pub use revo_app::config::PROXY_PRESETS;
@@ -1876,21 +1876,11 @@ mod tests {
     }
 
     #[test]
-    fn sources_follow_the_route() {
+    fn sources_are_github_only() {
         let proxy = "https://example.org/";
-        assert_eq!(
-            sources(UpdateRoute::Direct, proxy),
-            vec![ReleaseSource::GitHub]
-        );
-        assert_eq!(
-            sources(UpdateRoute::Proxy, proxy),
-            vec![ReleaseSource::Proxy(proxy.into())]
-        );
-        let auto = sources(UpdateRoute::Auto, PROXY_PRESETS[1]);
-        assert_eq!(auto[0], ReleaseSource::GitHub);
-        assert_eq!(auto[1], ReleaseSource::Official);
-        assert_eq!(auto[2], ReleaseSource::Proxy(PROXY_PRESETS[1].into()));
-        assert_eq!(auto.len(), 2 + PROXY_PRESETS.len());
+        assert_eq!(sources(UpdateRoute::Direct, proxy), vec![ReleaseSource::GitHub]);
+        assert_eq!(sources(UpdateRoute::Proxy, proxy), vec![ReleaseSource::GitHub]);
+        assert_eq!(sources(UpdateRoute::Auto, proxy), vec![ReleaseSource::GitHub]);
     }
 
     #[test]
