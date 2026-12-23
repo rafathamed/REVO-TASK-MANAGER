@@ -808,16 +808,16 @@ mod tests {
         );
         assert_eq!(
             page(Locale::ZhTw, "guide").as_deref(),
-            Some("https://github.com/rafathamed/REVO-TASK-MANAGER/docs/guide/")
+            Some("https://github.com/rafathamed/REVO-TASK-MANAGER/tree/main/docs")
         );
         assert_eq!(
             page(Locale::JaJp, "guide").as_deref(),
-            Some("https://github.com/rafathamed/REVO-TASK-MANAGER/en/docs/guide/")
+            Some("https://github.com/rafathamed/REVO-TASK-MANAGER/tree/main/docs")
         );
         assert_eq!(
             page(Locale::EnUs, "aiAccess").as_deref(),
             Some(
-                "https://github.com/rafathamed/REVO-TASK-MANAGER/en/docs/guide/settings/ai-access/"
+                "https://github.com/rafathamed/REVO-TASK-MANAGER/tree/main/docs/guide/settings"
             )
         );
         for name in ["issues", "discussions", "releases"] {
