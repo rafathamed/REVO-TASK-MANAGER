@@ -1794,19 +1794,6 @@ pub fn open_release_page(version: &str) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    #[test]
-    fn revo_update_routes_use_only_the_project_github_repository() {
-        use super::{ReleaseSource, sources};
-        use crate::settings::UpdateRoute;
-
-        for route in [UpdateRoute::Auto, UpdateRoute::Direct, UpdateRoute::Proxy] {
-            assert_eq!(
-                sources(route, "https://proxy.example/"),
-                vec![ReleaseSource::GitHub]
-            );
-        }
-    }
-
     use super::*;
 
     /// The first automatic check waits until onboarding is finished, and a
@@ -1896,21 +1883,11 @@ mod tests {
     }
 
     #[test]
-    fn sources_follow_the_route() {
+    fn sources_are_restricted_to_the_revo_github_repository() {
         let proxy = "https://example.org/";
-        assert_eq!(
-            sources(UpdateRoute::Direct, proxy),
-            vec![ReleaseSource::GitHub]
-        );
-        assert_eq!(
-            sources(UpdateRoute::Proxy, proxy),
-            vec![ReleaseSource::Proxy(proxy.into())]
-        );
-        let auto = sources(UpdateRoute::Auto, PROXY_PRESETS[1]);
-        assert_eq!(auto[0], ReleaseSource::GitHub);
-        assert_eq!(auto[1], ReleaseSource::Official);
-        assert_eq!(auto[2], ReleaseSource::Proxy(PROXY_PRESETS[1].into()));
-        assert_eq!(auto.len(), 2 + PROXY_PRESETS.len());
+        for route in [UpdateRoute::Direct, UpdateRoute::Proxy, UpdateRoute::Auto] {
+            assert_eq!(sources(route, proxy), vec![ReleaseSource::GitHub]);
+        }
     }
 
     #[test]
