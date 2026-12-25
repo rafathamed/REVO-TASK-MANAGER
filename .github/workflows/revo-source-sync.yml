@@ -1,0 +1,61 @@
+name: Import upstream Argus source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/revo-source-sync.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: revo-source-sync
+  cancel-in-progress: false
+
+jobs:
+  import-source:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout REVO repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+
+      - name: Checkout upstream Argus source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Ray-lea/Argus
+          ref: main
+          path: upstream-source
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Import source while preserving REVO project metadata
+        shell: pwsh
+        run: |
+          $source = Join-Path $env:GITHUB_WORKSPACE "upstream-source"
+          $destination = $env:GITHUB_WORKSPACE
+          Get-ChildItem -LiteralPath $source -Force |
+            Where-Object { $_.Name -notin @(".git", ".github", "README.md") } |
+            ForEach-Object {
+              Copy-Item -LiteralPath $_.FullName -Destination $destination -Recurse -Force
+            }
+          if (-not (Test-Path "Cargo.toml")) { throw "Upstream source import failed: Cargo.toml is missing." }
+          if (-not (Test-Path "LICENSE")) { throw "AGPL license file is missing after import." }
+          if (-not (Test-Path "THIRD-PARTY-NOTICES.txt")) { throw "Third-party notices are missing after import." }
+          "Imported upstream source revision: $((git -C upstream-source rev-parse HEAD).Trim())" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Commit imported source
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if (git diff --cached --quiet) {
+            "No source changes to import." | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+            exit 0
+          }
+          git commit -m "build: import upstream Argus source for REVO"
+          git push origin HEAD:main
