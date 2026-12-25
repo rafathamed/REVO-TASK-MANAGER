@@ -40,7 +40,7 @@ use serde::{Deserialize, Serialize};
 use crate::settings::{UpdateChannel, UpdateRoute};
 
 /// The upstream repository and its official release distribution hosts.
-pub(crate) const REPO: &str = "https://github.com/Ray-lea/Argus";
+pub(crate) const REPO: &str = "https://github.com/rafathamed/REVO-TASK-MANAGER";
 const OFFICIAL_FEEDS: &str = "https://update.argustask.com";
 const OFFICIAL_DOWNLOADS: &str = "https://dl.argustask.com";
 /// Public GitHub proxies that served release downloads byte for byte when
@@ -450,25 +450,10 @@ fn on_github(url: &Url) -> bool {
     Url::parse(REPO).is_ok_and(|repo| repo.origin() == url.origin())
 }
 
-fn sources(route: UpdateRoute, proxy: &str) -> Vec<ReleaseSource> {
-    match route {
-        UpdateRoute::Direct => vec![ReleaseSource::GitHub],
-        UpdateRoute::Proxy => vec![ReleaseSource::Proxy(proxy.into())],
-        UpdateRoute::Auto => {
-            let mut all = vec![
-                ReleaseSource::GitHub,
-                ReleaseSource::Official,
-                ReleaseSource::Proxy(proxy.into()),
-            ];
-            all.extend(
-                PROXY_PRESETS
-                    .into_iter()
-                    .filter(|preset| *preset != proxy)
-                    .map(|preset| ReleaseSource::Proxy(preset.into())),
-            );
-            all
-        }
-    }
+fn sources(_route: UpdateRoute, _proxy: &str) -> Vec<ReleaseSource> {
+    // REVO policy: updater traffic goes directly to this project's GitHub Releases only.
+    // No third-party mirrors or public proxy services are used.
+    vec![ReleaseSource::GitHub]
 }
 
 /// `url`, through the proxy prefix `source` if there is one. A prefix that
