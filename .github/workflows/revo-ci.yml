@@ -2,9 +2,10 @@ name: REVO Windows CI
 
 on:
   push:
-    branches: [revo-integration]
+    branches: [main, revo-integration]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: revo-ci-${{ github.ref }}
@@ -16,6 +17,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -34,24 +36,10 @@ jobs:
           corepack prepare pnpm@12.30.1 --activate
       - name: Install JavaScript dependencies
         run: pnpm install --no-frozen-lockfile
-      - name: Regenerate REVO icons
+      - name: Regenerate application icons
         run: node scripts/icons.mjs
       - name: Resolve Cargo metadata and lockfile
         run: cargo metadata --format-version 1
-      - name: Apply Rust formatting
-        run: cargo fmt --all
-      - name: Commit generated lockfile, icons and formatting
-        if: github.event_name == 'push'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Cargo.lock resources/icons
-          git add -u
-          if ! git diff --cached --quiet; then
-            git commit -m "build: sync generated assets and rustfmt"
-            git push origin HEAD:${GITHUB_REF_NAME}
-          fi
       - name: Verify Rust formatting
         run: cargo fmt --all --check
       - name: Build Windows x64 application
