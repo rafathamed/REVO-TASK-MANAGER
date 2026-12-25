@@ -21,7 +21,7 @@ jobs:
       - name: Checkout REVO repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Checkout upstream Argus source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -46,12 +46,15 @@ jobs:
           if (-not (Test-Path "LICENSE")) { throw "AGPL license file is missing after import." }
           if (-not (Test-Path "THIRD-PARTY-NOTICES.txt")) { throw "Third-party notices are missing after import." }
           "Imported upstream source revision: $((git -C upstream-source rev-parse HEAD).Trim())" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          Remove-Item -LiteralPath "upstream-source" -Recurse -Force
 
       - name: Commit imported source
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git rebase origin/main
           git add -A
           if (git diff --cached --quiet) {
             "No source changes to import." | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
