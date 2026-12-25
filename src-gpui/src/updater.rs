@@ -1794,6 +1794,19 @@ pub fn open_release_page(version: &str) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn revo_update_routes_use_only_the_project_github_repository() {
+        use super::{ReleaseSource, sources};
+        use crate::settings::UpdateRoute;
+
+        for route in [UpdateRoute::Auto, UpdateRoute::Direct, UpdateRoute::Proxy] {
+            assert_eq!(
+                sources(route, "https://proxy.example/"),
+                vec![ReleaseSource::GitHub]
+            );
+        }
+    }
+
     use super::*;
 
     /// The first automatic check waits until onboarding is finished, and a
