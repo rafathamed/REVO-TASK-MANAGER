@@ -26,18 +26,17 @@ pub fn set_update_settings(
     app: &Host,
     check: bool,
     channel: UpdateChannel,
-    route: UpdateRoute,
-    proxy: String,
+    _route: UpdateRoute,
+    _proxy: String,
 ) -> Result<SettingsView, String> {
-    let proxy = updater::normalize_proxy(&proxy)?;
     let store = app.settings();
     let previous = store.get().update_channel;
     store
         .update(|s| {
             s.update_check = check;
             s.update_channel = channel;
-            s.update_route = route;
-            s.update_proxy = proxy;
+            s.update_route = UpdateRoute::Direct;
+            s.update_proxy.clear();
         })
         .map_err(|e| argus_core::os_message::io_error(&e))?;
     // A downloaded update, and what a check under way finds, belong to the
