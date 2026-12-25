@@ -205,13 +205,13 @@ pub enum UpdateChannel {
     Beta,
 }
 
-/// How update requests reach GitHub.
+/// Update transport preference. REVO release builds always use GitHub directly.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum UpdateRoute {
-    /// GitHub first, then the proxies.
+    /// GitHub Releases only.
     #[default]
-    Auto,
+    Direct,
     Direct,
     /// Only the chosen proxy.
     Proxy,
